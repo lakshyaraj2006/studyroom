@@ -1,42 +1,118 @@
 <mjml>
-  <mj-body background-color="#f4f4f4">
-    <mj-section>
+  <mj-head>
+    <mj-title>Room Access Update - StudyRoom</mj-title>
+    <mj-preview>Moderation notice: Your access to "{{roomName}}" has been removed.</mj-preview>
+    <mj-font name="Plus Jakarta Sans" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <mj-attributes>
+      <mj-all font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" />
+      <mj-text font-size="14px" color="#334155" line-height="1.6" />
+    </mj-attributes>
+    <mj-style inline="inline">
+      .room-badge {
+        background-color: #fff1f2;
+        border: 1px solid #fecdd3;
+        border-radius: 12px;
+        padding: 14px 18px;
+      }
+      .reason-box {
+        background-color: #f8fafc;
+        border-left: 4px solid #e11d48;
+        border-radius: 8px;
+        padding: 14px 16px;
+        color: #1e293b;
+        white-space: pre-wrap;
+      }
+      .info-card {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+    </mj-style>
+  </mj-head>
+
+  <mj-body background-color="#f1f5f9">
+    <mj-section padding="28px 16px 12px 16px">
       <mj-column>
+        <mj-text align="center" font-size="13px" font-weight="700" color="#64748b" letter-spacing="1.5px">
+          STUDYROOM · MODERATION NOTICE
+        </mj-text>
+      </mj-column>
+    </mj-section>
 
-        <mj-text font-size="20px" font-weight="bold">
-          Access Removed from Room
+    <!-- Header -->
+    <mj-section background-color="#be123c" border-radius="20px 20px 0 0" padding="32px 28px">
+      <mj-column>
+        <mj-text align="center" padding="0 0 10px 0">
+          <span style="background-color: rgba(255,255,255,0.16); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; padding: 5px 12px; border-radius: 999px; display: inline-block;">
+            ACCESS REMOVED
+          </span>
+        </mj-text>
+        <mj-text align="center" font-size="24px" font-weight="700" color="#ffffff" padding="0">
+          Room Access Suspended
+        </mj-text>
+        <mj-text align="center" font-size="14px" color="#ffe4e6" padding="8px 0 0 0">
+          A room host has updated your membership status.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Content -->
+    <mj-section background-color="#ffffff" padding="32px 28px" border-radius="0 0 20px 20px">
+      <mj-column>
+        <mj-text font-size="16px" font-weight="700" color="#0f172a" padding="0 0 8px 0">
+          Hi {{username}},
         </mj-text>
 
-        <mj-text font-size="16px">
-          Hello {{username}},
+        <mj-text padding="0 0 18px 0">
+          This is to inform you that your access to the following study room has been removed and blocked by the room host:
         </mj-text>
 
-        <mj-text font-size="16px">
-          You have been removed and blocked from the room:
+        <!-- Room Highlight -->
+        <mj-text padding="0 0 20px 0">
+          <div class="room-badge">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #be123c; text-transform: uppercase; margin-bottom: 4px;">
+              Affected Study Room
+            </div>
+            <div style="font-size: 18px; font-weight: 700; color: #881337;">
+              {{roomName}}
+            </div>
+          </div>
         </mj-text>
 
-        <mj-text font-size="18px" font-weight="bold" color="#d9534f">
-          {{roomName}}
+        <!-- Reason -->
+        <mj-text font-size="13px" font-weight="700" color="#0f172a" padding="0 0 8px 0">
+          Reason Provided by Host:
+        </mj-text>
+        <mj-text padding="0 0 20px 0">
+          <div class="reason-box">
+            {{reason}}
+          </div>
         </mj-text>
 
-        <mj-text font-size="16px">
-          <strong>Reason:</strong>
+        <!-- What this means -->
+        <mj-text padding="0">
+          <div class="info-card">
+            <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">
+              What this means for your account:
+            </div>
+            <div style="font-size: 13px; color: #475569; line-height: 1.6;">
+              • You can no longer post messages or rejoin <strong>{{roomName}}</strong> unless unblocked by the host.<br/>
+              • Your StudyRoom account and access to all other study rooms remain unaffected.<br/>
+              • If you believe this action was taken in error, please reach out to the room host or StudyRoom support.
+            </div>
+          </div>
         </mj-text>
+      </mj-column>
+    </mj-section>
 
-        <mj-text font-size="16px" color="#555">
-          {{reason}}
+    <!-- Footer -->
+    <mj-section padding="20px 16px 32px 16px">
+      <mj-column>
+        <mj-text align="center" font-size="12px" color="#64748b" line-height="1.6">
+          Sent automatically by <strong>StudyRoom</strong> Moderation System<br/>
+          Support: <a href="mailto:admin.studyroom@gmail.com" style="color: #6d28d9; text-decoration: none;">admin.studyroom@gmail.com</a>
         </mj-text>
-
-        <mj-divider border-color="#dddddd" />
-
-        <mj-text font-size="14px" color="#888">
-          If you believe this was a mistake, you may contact the room administrator.
-        </mj-text>
-
-        <mj-text font-size="14px" color="#888">
-          Thank you.
-        </mj-text>
-
       </mj-column>
     </mj-section>
   </mj-body>

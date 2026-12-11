@@ -35,10 +35,10 @@ connectDB()
     }))
     
     app.use("/api/v1/users", userRouter);
-    app.use("/api/v1/profile", profileRouter);
+    app.use("/api/v1/profiles", profileRouter);
     app.use("/api/v1/rooms", roomRouter);
     app.use("/api/v1/discussions", discussionRouter);
-    app.use("/api/v1/contact", contactRouter);
+    app.use("/api/v1/contacts", contactRouter);
     
     app.use(errorHandler);
 

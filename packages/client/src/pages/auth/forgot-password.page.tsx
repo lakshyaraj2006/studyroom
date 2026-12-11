@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Input } from "../../components/ui/input";
-import { ArrowLeftIcon, Eye, EyeOff, LockIcon, LogInIcon, MailIcon, RotateCwIcon, UserPlus2Icon } from "lucide-react";
+import { ArrowLeftIcon, Eye, EyeOff, KeyRound, LockIcon, LogInIcon, MailIcon, RotateCwIcon, Sparkles, UserPlus2Icon } from "lucide-react";
 import { Card, CardHeader, CardContent } from "../../components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -93,46 +93,69 @@ export default function ForgotPassword() {
     };
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center px-4">
+        <div className="min-h-screen relative flex flex-col items-center justify-center px-4 py-10 bg-studio-mesh overflow-hidden">
             <SEO
                 title="Reset Password"
                 description="Recover your StudyRoom account password by verifying your email and setting a new secure password."
                 keywords="forgot password, reset password, recover account, studyroom"
             />
-            <Card className="w-full max-w-sm sm:max-w-md">
-                <CardHeader>
-                    <h1 className="text-lg font-semibold text-center text-foreground leading-none font-semibold">Forgot Password</h1>
+            <div className="absolute inset-0 bg-dot-matrix opacity-35 pointer-events-none" />
+
+            <Card className="relative z-10 w-full max-w-md glass-surface rounded-3xl p-2 sm:p-4">
+                <CardHeader className="space-y-2 pb-4 text-center">
+                    <Link to="/" className="mx-auto inline-flex items-center gap-2 mb-1">
+                        <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-primary to-cyan-500 text-white flex items-center justify-center">
+                            <Sparkles size={16} />
+                        </div>
+                        <span className="font-display text-lg font-bold">StudyRoom</span>
+                    </Link>
+
+                    <div className="mx-auto w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                        <KeyRound size={20} />
+                    </div>
+
+                    <h1 className="font-display text-2xl font-bold text-foreground">
+                        {mode === "enter-email" ? "Forgot Password?" : "Reset Password"}
+                    </h1>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
+                        {mode === "enter-email"
+                            ? "Enter your account email and we'll send a recovery code."
+                            : "Enter the verification code and choose a strong new password."}
+                    </p>
                 </CardHeader>
 
-                <CardContent>
+                <CardContent className="space-y-4">
                     {mode === "enter-email" && (
                         <form onSubmit={handleEmailSubmit} className="space-y-4">
-                            <div>
-                                <label htmlFor="email">Email</label>
+                            <div className="space-y-1.5">
+                                <label htmlFor="email" className="block text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider">
+                                    Email Address
+                                </label>
                                 <Input
                                     type="email"
                                     id="email"
                                     name="email"
-                                    placeholder="Enter your email"
+                                    placeholder="you@example.com"
                                     value={resetData.email}
                                     onChange={handleChange}
+                                    className="h-11 rounded-xl border-border/60 bg-background/70"
                                 />
                             </div>
 
                             <Button
                                 id="send-code-btn"
                                 type="submit"
-                                className="w-full cursor-pointer"
+                                className="w-full h-11 rounded-full bg-gradient-to-r from-primary to-violet-600 text-white font-semibold shadow-lg shadow-primary/20 cursor-pointer"
                                 disabled={loadingAction === "enter-email"}
                             >
                                 {loadingAction === "enter-email"
-                                    ? <><Spinner /> Loading...</>
-                                    : <><MailIcon /> Send Code</>
+                                    ? <><Spinner /> Sending...</>
+                                    : <><MailIcon size={16} className="mr-2" /> Send Recovery Code</>
                                 }
                             </Button>
 
                             {(resetData.email || loadingAction === "enter-email") && (
-                                <p id="already-have-code-btn" className="text-sm text-center underline mt-1 cursor-pointer" onClick={() => setMode("reset-password")}>
+                                <p id="already-have-code-btn" className="text-xs text-center text-primary hover:underline mt-1 cursor-pointer font-medium" onClick={() => setMode("reset-password")}>
                                     Already have a code?
                                 </p>
                             )}
@@ -141,8 +164,10 @@ export default function ForgotPassword() {
 
                     {mode === "reset-password" && (
                         <form onSubmit={handleResetSubmit} className="space-y-4">
-                            <div>
-                                <label htmlFor="code">Verification Code</label>
+                            <div className="space-y-1.5">
+                                <label htmlFor="code" className="block text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider">
+                                    Verification Code
+                                </label>
                                 <Input
                                     type="text"
                                     id="code"
@@ -150,11 +175,14 @@ export default function ForgotPassword() {
                                     placeholder="Enter code"
                                     value={resetData.code}
                                     onChange={handleChange}
+                                    className="h-11 rounded-xl border-border/60 bg-background/70 font-mono tracking-widest text-center"
                                 />
                             </div>
 
-                            <div>
-                                <label htmlFor="password">New Password</label>
+                            <div className="space-y-1.5">
+                                <label htmlFor="password" className="block text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider">
+                                    New Password
+                                </label>
                                 <PasswordStrength
                                     value={resetData.password}
                                     onChange={(value) => setResetData(prev => ({ ...prev, password: value }))}
@@ -162,8 +190,10 @@ export default function ForgotPassword() {
                                 />
                             </div>
 
-                            <div>
-                                <label htmlFor="confirmPassword">Confirm Password</label>
+                            <div className="space-y-1.5">
+                                <label htmlFor="confirmPassword" className="block text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider">
+                                    Confirm Password
+                                </label>
                                 <div className="relative">
                                     <Input
                                         type={showConfirmPassword ? "text" : "password"}
@@ -172,40 +202,42 @@ export default function ForgotPassword() {
                                         placeholder="Confirm new password"
                                         value={resetData.confirmPassword}
                                         onChange={handleChange}
+                                        className="h-10 rounded-xl border-border/60 bg-background/70 pr-10"
                                     />
                                     <button
                                         id="password-confirm-toggle-btn"
                                         type="button"
                                         onClick={() => setShowConfirmPassword(v => !v)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                                     >
                                         {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="flex w-full items-center gap-2">
+                            <div className="flex w-full items-center gap-2.5 pt-1">
                                 <Button
                                     id="resend-code-btn"
                                     type="button"
-                                    className="w-1/2 flex items-center gap-2 cursor-pointer"
+                                    variant="outline"
+                                    className="w-1/2 h-10 flex items-center gap-2 cursor-pointer rounded-full"
                                     onClick={handleResendCode}
                                     disabled={loadingAction === "resend"}
                                 >
                                     {loadingAction === "resend"
-                                        ? <><Spinner /> Loading...</>
-                                        : <><RotateCwIcon /> Resend Code</>
+                                        ? <><Spinner /> Sending...</>
+                                        : <><RotateCwIcon size={14} /> Resend</>
                                     }
                                 </Button>
                                 <Button
                                     id="reset-password-submit-btn"
                                     type="submit"
-                                    className="flex-1 cursor-pointer"
+                                    className="flex-1 h-10 rounded-full bg-gradient-to-r from-primary to-violet-600 text-white font-semibold cursor-pointer"
                                     disabled={loadingAction === "reset-password"}
                                 >
                                     {loadingAction === "reset-password"
-                                        ? <><Spinner /> Loading...</>
-                                        : <><LockIcon /> Reset Password</>
+                                        ? <><Spinner /> Saving...</>
+                                        : <><LockIcon size={14} className="mr-1.5" /> Reset</>
                                     }
                                 </Button>
                             </div>
@@ -213,22 +245,22 @@ export default function ForgotPassword() {
                             <Button
                                 id="back-to-email-btn"
                                 type="button"
-                                variant="outline"
-                                className="w-full cursor-pointer mt-2"
+                                variant="ghost"
+                                className="w-full cursor-pointer rounded-full text-xs text-muted-foreground"
                                 onClick={() => setMode("enter-email")}
                                 disabled={loadingAction === "reset-password"}
                             >
-                                <ArrowLeftIcon /> Back
+                                <ArrowLeftIcon size={14} className="mr-1.5" /> Back to email
                             </Button>
                         </form>
                     )}
 
-                    <div className="flex gap-8 w-full items-center justify-center mt-6">
-                        <Link id="signin-link" to="/auth/signin" className="text-sm text-center flex gap-2 items-center hover:underline">
-                            <LogInIcon size={16} /> Sign In
+                    <div className="flex gap-8 w-full items-center justify-center mt-4 pt-4 border-t border-border/50 text-xs">
+                        <Link id="signin-link" to="/auth/signin" className="text-muted-foreground hover:text-primary flex gap-1.5 items-center font-medium">
+                            <LogInIcon size={14} /> Sign In
                         </Link>
-                        <Link id="signup-link" to="/auth/signup" className="text-sm text-center flex gap-2 items-center hover:underline">
-                            <UserPlus2Icon size={16} /> Sign Up
+                        <Link id="signup-link" to="/auth/signup" className="text-primary hover:underline flex gap-1.5 items-center font-semibold">
+                            <UserPlus2Icon size={14} /> Create Account
                         </Link>
                     </div>
                 </CardContent>

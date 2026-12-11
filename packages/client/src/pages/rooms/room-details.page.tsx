@@ -5,19 +5,22 @@ import { useEffect, useState, useCallback } from "react"
 import { useParams, Navigate, useNavigate } from "react-router-dom"
 import { io } from "socket.io-client"
 import SEO from "@/components/seo.component"
+import NotFoundPage from "../error/NotFound"
 
 import { useAuth } from "@/hooks/useAuth"
-import Discussions from "@/components/rooms/discussions.component"
+import Discussions, { type DiscussionChannel } from "@/components/rooms/discussions.component"
 import { AxiosError } from "axios"
 import { toast } from "sonner"
 import InviteModal from "@/components/rooms/invite-modal.component"
 import DeleteRoomButton from "@/components/rooms/delete-room-button"
 import RoomUsersComponent from "@/components/rooms/room-users"
+import { CompactFocusDock } from "@/components/rooms/study-studio-widgets"
 import {
     Avatar,
     AvatarFallback,
     AvatarImage,
 } from "@/components/ui/avatar"
+import { Skeleton } from "@/components/ui/skeleton"
 
 import {
     DropdownMenu,
@@ -33,11 +36,13 @@ import {
     Trash2,
     LogOut,
     Home,
-    BookOpen,
     Lock,
     Globe,
     GraduationCap,
-    Bookmark
+    Bookmark,
+    Share2,
+    Hash,
+    Link2,
 } from "lucide-react"
 
 type LoadingState =
@@ -52,15 +57,18 @@ export default function RoomDetails() {
     const navigate = useNavigate();
 
     const [roomDetails, setRoomDetails] = useState<Room | null>(null)
-    const [loading, setLoading] = useState<LoadingState>("idle")
+    const [loading, setLoading] = useState<LoadingState>("fetchingRoom")
+    const [errorStatus, setErrorStatus] = useState<number | null>(null)
     const [isMember, setIsMember] = useState(false)
 
     // Active status members list
     const [membersList, setMembersList] = useState<any[]>([])
 
-    // Mobile sidebar toggle states
+    // Mobile sidebar, channel filter & desktop Zen mode states
     const [showLeftSidebar, setShowLeftSidebar] = useState(false)
     const [showRightSidebar, setShowRightSidebar] = useState(false)
+    const [zenMode, setZenMode] = useState(false)
+    const [activeChannel, setActiveChannel] = useState<DiscussionChannel>("all")
 
     const checkMember = useCallback(async () => {
         if (!authToken) return
@@ -69,7 +77,7 @@ export default function RoomDetails() {
         try {
             const res = await axiosInstance.get<
                 ServerResponse<{ isMember: boolean }>
-            >(`/rooms/check-member/${roomId}`, {
+            >(`/rooms/${roomId}/members/me`, {
                 headers: { Authorization: `Bearer ${authToken}` },
             })
 
@@ -97,6 +105,7 @@ export default function RoomDetails() {
 
     const fetchRoomDetails = useCallback(async () => {
         setLoading("fetchingRoom")
+        setErrorStatus(null)
         try {
             const headers = authToken ? { "Authorization": `Bearer ${authToken}` } : {}
 
@@ -110,6 +119,11 @@ export default function RoomDetails() {
             await fetchRoomMembers();
         } catch (err) {
             console.error(err)
+            if (err instanceof AxiosError) {
+                setErrorStatus(err.response?.status ?? 500)
+            } else {
+                setErrorStatus(500)
+            }
         } finally {
             setLoading("idle")
         }
@@ -138,7 +152,6 @@ export default function RoomDetails() {
                 if (res && res.success) {
                     const currentMembers = await fetchRoomMembers();
                     if (currentMembers) {
-                        // Notify other active members of current active states
                         socket.emit("room:update_active_status", {
                             roomId,
                             members: currentMembers
@@ -243,16 +256,19 @@ export default function RoomDetails() {
         setLoading("leavingRoom")
 
         try {
-            const res = await axiosInstance.patch<ServerResponse<null>>(
-                `/rooms/leave-room/${roomId}`,
-                null,
+            const res = await axiosInstance.delete<ServerResponse<null>>(
+                `/rooms/${roomId}/members/me`,
                 {
                     headers: { Authorization: `Bearer ${authToken}` },
                 }
             )
 
             const { success, message } = res.data
-            success ? toast.success(message) : toast.error(message)
+            if (success) {
+                toast.success(message)
+            } else {
+                toast.error(message)
+            }
 
             setIsMember(false)
         } catch (error) {
@@ -268,19 +284,71 @@ export default function RoomDetails() {
         }
     }
 
+    const handleShareRoom = () => {
+        navigator.clipboard.writeText(window.location.href)
+        toast.success("Room link copied to clipboard!")
+    }
+
     if (loading === "fetchingRoom" || loading === "checkingMember") {
         return (
-            <div className="max-w-6xl mx-auto px-4 py-10">
-                <p className="text-sm text-muted-foreground animate-pulse">Entering study room...</p>
+            <div className="min-h-[calc(100vh-4rem)] bg-studio-mesh py-3 px-3 sm:px-5">
+                <div className="max-w-[1440px] mx-auto h-[calc(100vh-5.5rem)] min-h-[660px] rounded-2xl border border-border/60 bg-card/85 backdrop-blur-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+                    <div className="hidden md:block md:col-span-3 border-r border-border/50 p-4 space-y-4">
+                        <Skeleton className="h-10 w-full rounded-xl" />
+                        <Skeleton className="h-28 w-full rounded-xl" />
+                        <Skeleton className="h-9 w-3/4 rounded-xl" />
+                        <Skeleton className="h-9 w-2/3 rounded-xl" />
+                    </div>
+                    <div className="md:col-span-6 p-5 flex flex-col justify-between">
+                        <Skeleton className="h-10 w-72 rounded-xl" />
+                        <div className="space-y-4">
+                            <Skeleton className="h-16 w-4/5 rounded-2xl" />
+                            <Skeleton className="h-14 w-3/5 rounded-2xl" />
+                            <Skeleton className="h-16 w-5/6 rounded-2xl" />
+                        </div>
+                        <Skeleton className="h-14 w-full rounded-2xl" />
+                    </div>
+                    <div className="hidden md:block md:col-span-3 border-l border-border/50 p-4 space-y-3">
+                        <Skeleton className="h-9 w-full rounded-xl" />
+                        <Skeleton className="h-11 w-full rounded-xl" />
+                        <Skeleton className="h-11 w-full rounded-xl" />
+                    </div>
+                </div>
             </div>
+        )
+    }
+
+    if (errorStatus === 403) {
+        return (
+            <NotFoundPage
+                embedded
+                statusCode={403}
+                title="Access restricted"
+                message="You don't have permission to view this private study room."
+            />
+        )
+    }
+
+    if (errorStatus && errorStatus >= 500) {
+        return (
+            <NotFoundPage
+                embedded
+                statusCode={errorStatus}
+                title="Unable to enter room"
+                message="Something went wrong while loading this study room. Please try again."
+                onRetry={fetchRoomDetails}
+            />
         )
     }
 
     if (!roomDetails) {
         return (
-            <div className="max-w-6xl mx-auto px-4 py-10">
-                <p className="text-sm text-muted-foreground">Study room not found</p>
-            </div>
+            <NotFoundPage
+                embedded
+                statusCode={errorStatus || 404}
+                title="Study room not found"
+                message="This room may have been deleted or the link is invalid."
+            />
         )
     }
 
@@ -288,41 +356,50 @@ export default function RoomDetails() {
         return <Navigate to="/rooms" replace />
     }
 
+    const isOwner = Boolean(authToken && usrInfo?.id === roomDetails.room_creator._id)
+
     return (
-        <div className="min-h-screen bg-background transition-colors duration-300 py-6 px-4">
+        <div className="min-h-[calc(100vh-4rem)] bg-studio-mesh transition-colors duration-300 py-2.5 sm:py-3.5 px-2.5 sm:px-5">
             <SEO
                 title={roomDetails ? roomDetails.room_name : "Room Details"}
                 description={roomDetails ? (roomDetails.room_tagline || `Join the study group ${roomDetails.room_name} on StudyRoom to collaborate and focus.`) : "View study room details on StudyRoom."}
                 keywords={roomDetails ? `study room, ${roomDetails.room_name}, ${roomDetails.room_topics.join(", ")}` : "study room, study group"}
             />
 
-            <div className="relative flex h-[700px] max-w-6xl mx-auto rounded-2xl border border-border/60 overflow-hidden bg-card shadow-xl shadow-primary/5 transition-all duration-300">
-                
+            <div className="relative flex h-[calc(100vh-5.5rem)] min-h-[660px] max-w-[1440px] w-full mx-auto rounded-2xl border border-border/60 overflow-hidden bg-card shadow-2xl shadow-primary/5 transition-all duration-300">
+
                 {/* Left Sidebar Mobile Backdrop */}
                 {showLeftSidebar && (
                     <div
-                        className="fixed inset-0 z-30 bg-black/30 md:hidden backdrop-blur-xs"
+                        className="fixed inset-0 z-30 bg-black/40 md:hidden backdrop-blur-xs"
                         onClick={() => setShowLeftSidebar(false)}
                     />
                 )}
 
-                {/* Left Sidebar: Cozy Workspace List */}
-                <div className={`fixed md:static inset-y-0 left-0 z-40 w-64 flex flex-col h-full bg-slate-50/95 dark:bg-slate-900/60 border-r border-border/40 backdrop-blur-xs transform transition-transform duration-300 md:translate-x-0 ${
-                    showLeftSidebar ? "translate-x-0" : "-translate-x-full"
-                }`}>
-                    {/* Header: Room Name Dropdown */}
+                {/* Left Sidebar: Room Channels & Info */}
+                <div
+                    className={`fixed md:static inset-y-0 left-0 z-40 w-72 flex flex-col h-full bg-muted/35 dark:bg-slate-900/65 border-r border-border/45 backdrop-blur-md transform transition-transform duration-300 shrink-0 ${
+                        showLeftSidebar ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+                    } ${zenMode ? "md:hidden" : ""}`}
+                >
+                    {/* Room Name Dropdown Header */}
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <button className="w-full h-12 border-b border-border/40 flex items-center justify-between px-4 font-semibold text-foreground cursor-pointer hover:bg-slate-200/30 dark:hover:bg-slate-800/40 transition duration-200 select-none text-left min-w-0">
-                                <span className="truncate pr-2 flex items-center gap-1.5">
+                            <button className="w-full h-14 border-b border-border/45 flex items-center justify-between px-4 font-display font-bold text-[15px] text-foreground cursor-pointer hover:bg-muted/60 transition duration-200 select-none text-left min-w-0">
+                                <span className="truncate pr-2 flex items-center gap-2">
                                     <GraduationCap className="h-4 w-4 text-primary shrink-0" />
-                                    {roomDetails.room_name}
+                                    <span className="truncate">{roomDetails.room_name}</span>
                                 </span>
                                 <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
                             </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start" className="w-56 bg-popover border border-border/40 shadow-lg rounded-xl text-popover-foreground p-1">
-                            {authToken && usrInfo?.id === roomDetails.room_creator._id ? (
+                        <DropdownMenuContent align="start" className="w-60 bg-popover/95 backdrop-blur-xl border border-border/60 shadow-lg rounded-xl text-popover-foreground p-1">
+                            <DropdownMenuItem onClick={handleShareRoom} className="w-full flex items-center gap-2 px-2.5 py-2 text-xs text-foreground cursor-pointer hover:bg-muted rounded-lg select-none">
+                                <Share2 className="h-3.5 w-3.5 text-primary" />
+                                <span>Copy Room Link</span>
+                            </DropdownMenuItem>
+
+                            {isOwner && authToken ? (
                                 <>
                                     <DropdownMenuItem onClick={() => navigate(`/rooms/edit/${roomDetails._id}`)} className="w-full flex items-center gap-2 px-2.5 py-2 text-xs text-foreground cursor-pointer hover:bg-muted rounded-lg select-none">
                                         <Settings className="h-3.5 w-3.5 text-muted-foreground" />
@@ -366,74 +443,119 @@ export default function RoomDetails() {
                                         <span>{loading === "leavingRoom" ? "Leaving..." : "Leave Study Room"}</span>
                                     </button>
                                 </DropdownMenuItem>
-                            ) : (
-                                <div className="px-3 py-2 text-xs text-muted-foreground italic select-none">
-                                    No options available
-                                </div>
-                            )}
+                            ) : null}
                         </DropdownMenuContent>
                     </DropdownMenu>
 
-                    {/* Room Info: Cover Banner & Access Badge */}
-                    <div className="relative h-20 w-full overflow-hidden shrink-0 bg-muted select-none">
+                    {/* Room Cover Banner & Access Pill */}
+                    <div className="relative h-28 w-full overflow-hidden shrink-0 bg-muted select-none">
                         <img
                             src={roomDetails.room_image || "/images/room-default.jpg"}
-                            className="h-full w-full object-cover opacity-75 dark:opacity-60"
+                            className="h-full w-full object-cover"
                             alt={roomDetails.room_name}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-50/95 dark:from-slate-900/60 via-transparent to-black/10" />
-                        <div className="absolute top-2 left-3 flex gap-1.5">
-                            <span className="text-[10px] bg-slate-900/60 text-white font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-xs flex items-center gap-1">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
+                            <span className="text-[10px] bg-black/55 text-white font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-xs flex items-center gap-1 border border-white/15">
                                 {roomDetails.access_type === "private" ? (
                                     <>
-                                        <Lock className="h-2.5 w-2.5" />
+                                        <Lock className="h-2.5 w-2.5 text-amber-300" />
                                         Private Group
                                     </>
                                 ) : (
                                     <>
-                                        <Globe className="h-2.5 w-2.5" />
+                                        <Globe className="h-2.5 w-2.5 text-emerald-300" />
                                         Public Hall
                                     </>
                                 )}
                             </span>
+                            <button
+                                type="button"
+                                onClick={handleShareRoom}
+                                className="h-6 w-6 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center backdrop-blur-xs border border-white/15 cursor-pointer transition"
+                                title="Copy room link"
+                            >
+                                <Share2 className="h-3 w-3" />
+                            </button>
+                        </div>
+                        <div className="absolute bottom-2.5 left-3 right-3 text-[11px] text-white/90 font-medium truncate">
+                            Host: {roomDetails.room_creator.name} (@{roomDetails.room_creator.handle})
                         </div>
                     </div>
 
-                    {/* Tagline Description Box */}
-                    <div className="px-4 py-3 text-xs text-muted-foreground border-b border-border/40 select-none leading-relaxed break-words shrink-0 bg-slate-100/30 dark:bg-slate-950/20 italic">
+                    {/* Tagline */}
+                    <div className="px-4 py-2.5 text-xs text-muted-foreground border-b border-border/45 select-none leading-relaxed break-words shrink-0 bg-background/30 italic">
                         {roomDetails.room_tagline || "Welcome to our focused study hub."}
                     </div>
 
-                    {/* Topic Channels (Study List) */}
-                    <div className="flex-1 overflow-y-auto px-2 py-3 select-none">
-                        <h3 className="px-3 pb-1.5 text-[11px] font-bold tracking-wider text-muted-foreground/80 uppercase">
-                            Study Topics
-                        </h3>
-                        <div className="space-y-1">
-                            {/* Main Discussion Slot */}
-                            <div className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-primary/10 text-primary cursor-pointer border border-primary/20">
-                                <BookOpen className="h-4 w-4 shrink-0" />
-                                <span className="truncate">study-hall-chat</span>
-                            </div>
-
-                            {/* Topics List as styled bookmarks */}
-                            {roomDetails.room_topics.map((topic, idx) => (
-                                <div
-                                    key={idx}
-                                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-muted-foreground hover:bg-slate-200/50 dark:hover:bg-slate-800/40 hover:text-foreground transition duration-150 cursor-help border border-transparent"
-                                    title={`Curriculum topic: ${topic}`}
+                    {/* Channels & Study Topics */}
+                    <div className="flex-1 overflow-y-auto px-2.5 py-3.5 select-none space-y-4">
+                        <div>
+                            <h3 className="px-2.5 pb-1.5 text-[10px] font-mono font-bold tracking-wider text-muted-foreground/80 uppercase">
+                                Discussion Channels
+                            </h3>
+                            <div className="space-y-1">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveChannel("all")
+                                        setShowLeftSidebar(false)
+                                    }}
+                                    className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                                        activeChannel === "all"
+                                            ? "bg-primary/12 text-primary border border-primary/20"
+                                            : "text-muted-foreground hover:bg-background/60 hover:text-foreground border border-transparent"
+                                    }`}
                                 >
-                                    <Bookmark className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
-                                    <span className="truncate">{topic.toLowerCase()}</span>
-                                </div>
-                            ))}
+                                    <Hash className="h-4 w-4 shrink-0" />
+                                    <span className="truncate">study-hall-chat</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveChannel("resources")
+                                        setShowLeftSidebar(false)
+                                    }}
+                                    className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                                        activeChannel === "resources"
+                                            ? "bg-primary/12 text-primary border border-primary/20"
+                                            : "text-muted-foreground hover:bg-background/60 hover:text-foreground border border-transparent"
+                                    }`}
+                                >
+                                    <Link2 className="h-4 w-4 shrink-0" />
+                                    <span className="truncate">shared-links-code</span>
+                                </button>
+                            </div>
                         </div>
+
+                        {roomDetails.room_topics.length > 0 && (
+                            <div>
+                                <h3 className="px-2.5 pb-1.5 text-[10px] font-mono font-bold tracking-wider text-muted-foreground/80 uppercase">
+                                    Room Topics
+                                </h3>
+                                <div className="space-y-0.5">
+                                    {roomDetails.room_topics.map((topic, idx) => (
+                                        <div
+                                            key={idx}
+                                            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium text-muted-foreground hover:bg-background/60 hover:text-foreground transition duration-150"
+                                        >
+                                            <Bookmark className="h-3.5 w-3.5 text-primary/60 shrink-0" />
+                                            <span className="truncate font-mono">{topic.toLowerCase()}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                     </div>
+
+                    {/* Compact Focus Timer & Ambient Sound Dock */}
+                    <CompactFocusDock />
 
                     {/* Bottom Status Block: User Card */}
                     {usrInfo && (
-                        <div className="h-14 bg-slate-100/60 dark:bg-[#1a202c]/50 border-t border-border/40 px-3 flex items-center justify-between shrink-0">
-                            <div className="flex items-center gap-2 min-w-0">
+                        <div className="h-14 bg-background/60 border-t border-border/45 px-3 flex items-center justify-between shrink-0">
+                            <div className="flex items-center gap-2.5 min-w-0">
                                 <Avatar className="h-8 w-8 shrink-0 ring-2 ring-primary/20">
                                     <AvatarImage src={usrInfo.avatar || "/user.png"} />
                                     <AvatarFallback className="bg-primary/10 text-primary text-[10px] font-bold">
@@ -444,7 +566,7 @@ export default function RoomDetails() {
                                     <span className="text-xs font-semibold text-foreground truncate leading-tight">
                                         {usrInfo.username}
                                     </span>
-                                    <span className="text-[10px] text-muted-foreground truncate leading-none mt-0.5">
+                                    <span className="text-[10px] font-mono text-muted-foreground truncate leading-none mt-0.5">
                                         @{usrInfo.handle}
                                     </span>
                                 </div>
@@ -452,7 +574,7 @@ export default function RoomDetails() {
 
                             <button
                                 onClick={() => navigate("/rooms")}
-                                className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-slate-200/50 dark:hover:bg-slate-800/40 flex items-center justify-center cursor-pointer transition shrink-0"
+                                className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted flex items-center justify-center cursor-pointer transition shrink-0"
                                 title="Exit to Study Rooms"
                             >
                                 <Home className="h-4 w-4" />
@@ -461,8 +583,8 @@ export default function RoomDetails() {
                     )}
                 </div>
 
-                {/* Middle Panel: Active Study discussions Board */}
-                <div className="flex-1 flex flex-col h-full min-w-0 bg-white dark:bg-slate-950/20">
+                {/* Middle Panel: Active Study Discussions Board */}
+                <div className="flex-1 flex flex-col h-full min-w-0 bg-background/40">
                     <Discussions
                         roomDetails={roomDetails}
                         isMember={isMember}
@@ -470,28 +592,33 @@ export default function RoomDetails() {
                         onToggleLeftSidebar={() => setShowLeftSidebar(!showLeftSidebar)}
                         onToggleRightSidebar={() => setShowRightSidebar(!showRightSidebar)}
                         membersList={membersList}
+                        zenMode={zenMode}
+                        onToggleZenMode={() => setZenMode((z) => !z)}
+                        activeChannel={activeChannel}
                     />
                 </div>
 
                 {/* Right Sidebar Mobile Backdrop */}
                 {showRightSidebar && (
                     <div
-                        className="fixed inset-0 z-30 bg-black/30 md:hidden backdrop-blur-xs"
+                        className="fixed inset-0 z-30 bg-black/40 md:hidden backdrop-blur-xs"
                         onClick={() => setShowRightSidebar(false)}
                     />
                 )}
 
                 {/* Right Sidebar: Members List */}
-                <div className={`fixed md:static inset-y-0 right-0 z-40 w-60 flex flex-col h-full bg-slate-50/95 dark:bg-slate-900/60 border-l border-border/40 backdrop-blur-xs transform transition-transform duration-300 md:translate-x-0 ${
-                    showRightSidebar ? "translate-x-0" : "-translate-x-full"
-                }`}>
+                <div
+                    className={`fixed md:static inset-y-0 right-0 z-40 w-64 flex flex-col h-full bg-muted/35 dark:bg-slate-900/65 border-l border-border/45 backdrop-blur-md transform transition-transform duration-300 shrink-0 ${
+                        showRightSidebar ? "translate-x-0" : "translate-x-full md:translate-x-0"
+                    } ${zenMode ? "md:hidden" : ""}`}
+                >
                     <RoomUsersComponent
                         roomId={roomDetails._id}
                         room_users={membersList}
                         blocked_users={roomDetails.blocked_users}
                         setRoomDetails={setRoomDetails}
                         authToken={authToken}
-                        isOwner={authToken ? usrInfo?.id === roomDetails.room_creator._id : false}
+                        isOwner={isOwner}
                         creatorId={roomDetails.room_creator._id}
                     />
                 </div>

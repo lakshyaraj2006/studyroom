@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     const [usrInfo, setUsrInfo] = useState<{ id: string, username: string, avatar: string | undefined, handle: string } | null>(null);
 
     const signup = async (_credentials: SignUpUserCredentials): Promise<ServerResponse<null>> => {
-        const response = await axiosInstance.post<ServerResponse<null>>('/users/create', _credentials, {
+        const response = await axiosInstance.post<ServerResponse<null>>('/users', _credentials, {
             headers: {
                 'Content-Type': 'application/json'
             }
@@ -49,7 +49,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     };
 
     const verifyEmail = async (_email: string, _code: string): Promise<ServerResponse<{ accessToken: string, id: string, username: string, avatar: string | undefined, handle: string }>> => {
-        const response = await axiosInstance.post<ServerResponse<{ accessToken: string, id: string, username: string, avatar: string | undefined, handle: string }>>('/users/verify-email', { email: _email, code: _code }, {
+        const response = await axiosInstance.post<ServerResponse<{ accessToken: string, id: string, username: string, avatar: string | undefined, handle: string }>>('/users/email/verify', { email: _email, code: _code }, {
             headers: {
                 'Content-Type': 'application/json'
             },
@@ -60,7 +60,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     };
 
     const resendCode = async (_email: string): Promise<ServerResponse<null>> => {
-        const response = await axiosInstance.post<ServerResponse<null>>('/users/resend-code', { email: _email }, {
+        const response = await axiosInstance.post<ServerResponse<null>>('/users/email/resend-verification', { email: _email }, {
             headers: {
                 'Content-Type': 'application/json'
             }
@@ -70,7 +70,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     };
 
     const forgotPassword = async (_email: string): Promise<ServerResponse<null>> => {
-        const response = await axiosInstance.post<ServerResponse<null>>('/users/forgot-password', { email: _email }, {
+        const response = await axiosInstance.post<ServerResponse<null>>('/users/password/forgot', { email: _email }, {
             headers: {
                 'Content-Type': 'application/json'
             }
@@ -80,7 +80,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     };
 
     const forgotPasswordReset = async (_email: string, _code: string, _password: string, _cpassword: string): Promise<ServerResponse<null>> => {
-        const response = await axiosInstance.post<ServerResponse<null>>('/users/forgot-password-reset', { email: _email, code: _code, password: _password, cpassword: _cpassword }, {
+        const response = await axiosInstance.post<ServerResponse<null>>('/users/password/reset', { email: _email, code: _code, password: _password, cpassword: _cpassword }, {
             headers: {
                 'Content-Type': 'application/json'
             }

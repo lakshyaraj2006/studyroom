@@ -34,7 +34,7 @@ export default function RejectRoomInvite() {
 
         try {
             const response = await axiosInstance.delete<ServerResponse<null>>(
-                `/rooms/reject-invite/${roomId}/${inviteToken}`,
+                `/rooms/${roomId}/invitations/${inviteToken}`,
                 {
                     headers: {
                         Authorization: `Bearer ${authToken}`,
@@ -72,19 +72,21 @@ export default function RejectRoomInvite() {
             : XCircle;
 
     return (
-        <div className="min-h-screen bg-background flex items-center justify-center px-6 transition-colors duration-300">
+        <div className="min-h-screen bg-studio-mesh flex items-center justify-center px-6 transition-colors duration-300 relative overflow-hidden">
             <SEO
                 title="Reject Invitation"
                 description="Decline study room invitation on StudyRoom."
                 keywords="reject invitation, decline invite, studyroom"
             />
-            <div className="w-full max-w-md rounded-3xl border border-border/40 bg-card shadow-xl p-8">
+            <div className="absolute inset-0 bg-dot-matrix opacity-35 pointer-events-none" />
+
+            <div className="relative z-10 w-full max-w-md rounded-3xl glass-surface p-8">
                 <div className="flex flex-col items-center text-center space-y-6">
                     <div
                         className={cn(
                             "rounded-2xl p-4",
                             loading && "bg-primary/10",
-                            res.success && "bg-green-500/10",
+                            res.success && "bg-emerald-500/10",
                             !loading && !res.success && "bg-destructive/10"
                         )}
                     >
@@ -92,7 +94,7 @@ export default function RejectRoomInvite() {
                             className={cn(
                                 "h-8 w-8",
                                 loading && "animate-spin text-primary",
-                                res.success && "text-green-500",
+                                res.success && "text-emerald-500",
                                 !loading &&
                                 !res.success &&
                                 "text-destructive"
@@ -101,23 +103,23 @@ export default function RejectRoomInvite() {
                     </div>
 
                     <div className="space-y-2">
-                        <h1 className="text-2xl font-semibold text-foreground">
+                        <h1 className="font-display text-2xl font-bold text-foreground">
                             {loading
-                                ? "Rejecting invite"
+                                ? "Declining Invite"
                                 : res.success
-                                    ? "Invite rejected"
-                                    : "Unable to reject invite"}
+                                    ? "Invite Declined"
+                                    : "Unable to Decline"}
                         </h1>
 
                         <p className="text-sm text-muted-foreground leading-relaxed">
                             {loading
-                                ? "We're verifying your invitation and rejecting it."
+                                ? "We're verifying your invitation and updating your status."
                                 : res.message}
                         </p>
                     </div>
 
                     {loading && (
-                        <div className="flex items-center gap-2 text-sm text-primary font-medium">
+                        <div className="flex items-center gap-2 text-xs font-mono text-primary font-medium">
                             <Sparkles className="h-4 w-4" />
                             Almost there...
                         </div>

@@ -1,45 +1,137 @@
 <mjml>
-  <mj-body background-color="#f4f4f4">
-    <mj-section background-color="#ffffff" padding="24px">
+  <mj-head>
+    <mj-title>Study Room Invitation - StudyRoom</mj-title>
+    <mj-preview>You have been invited to join "{{room_name}}" on StudyRoom.</mj-preview>
+    <mj-font name="Plus Jakarta Sans" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <mj-attributes>
+      <mj-all font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" />
+      <mj-text font-size="14px" color="#334155" line-height="1.6" />
+    </mj-attributes>
+    <mj-style inline="inline">
+      .room-card {
+        background: #f5f3ff;
+        border: 1px solid #ddd6fe;
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .info-card {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      .warn-card {
+        background-color: #fffbeb;
+        border-left: 4px solid #f59e0b;
+        border-radius: 8px;
+        padding: 12px 16px;
+      }
+    </mj-style>
+  </mj-head>
+
+  <mj-body background-color="#f1f5f9">
+    <mj-section padding="28px 16px 12px 16px">
       <mj-column>
-        <mj-text font-size="18px" font-family="Poppins, Arial">
-          Hello, {{username}}
+        <mj-text align="center" font-size="13px" font-weight="700" color="#6d28d9" letter-spacing="1.5px">
+          STUDYROOM · INVITATION
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Header -->
+    <mj-section background-color="#6d28d9" border-radius="20px 20px 0 0" padding="32px 28px">
+      <mj-column>
+        <mj-text align="center" padding="0 0 10px 0">
+          <span style="background-color: rgba(255,255,255,0.16); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; padding: 5px 12px; border-radius: 999px; display: inline-block;">
+            ROOM INVITE
+          </span>
+        </mj-text>
+        <mj-text align="center" font-size="24px" font-weight="700" color="#ffffff" padding="0">
+          You&apos;re Invited to Study Together
+        </mj-text>
+        <mj-text align="center" font-size="14px" color="#e0e7ff" padding="8px 0 0 0">
+          Join a focused study hall and collaborate in real time.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Content -->
+    <mj-section background-color="#ffffff" padding="32px 28px" border-radius="0 0 20px 20px">
+      <mj-column>
+        <mj-text font-size="16px" font-weight="700" color="#0f172a" padding="0 0 8px 0">
+          Hi {{username}},
         </mj-text>
 
-        <mj-text font-family="Poppins, Arial">
-          You have been invited to join {{room_name}} room!
+        <mj-text padding="0 0 18px 0">
+          A room host has invited you to join their study space on <strong>StudyRoom</strong>.
         </mj-text>
 
-        <mj-text font-family="Poppins, Arial">
-          Ignore this email if it was not you.
+        <!-- Room Spotlight -->
+        <mj-text padding="0 0 22px 0">
+          <div class="room-card">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #6d28d9; text-transform: uppercase; margin-bottom: 4px;">
+              Invited Study Room
+            </div>
+            <div style="font-size: 20px; font-weight: 700; color: #1e1b4b; margin-bottom: 6px;">
+              {{room_name}}
+            </div>
+            <div style="font-size: 13px; color: #475569;">
+              Includes live discussion boards, active member roster, and built-in focus sprint timers.
+            </div>
+          </div>
         </mj-text>
 
-        <mj-text padding-top="16px">
-          <table cellspacing="0" cellpadding="0" style="margin: auto;">
+        <!-- Action Buttons -->
+        <mj-text align="center" padding="4px 0 24px 0">
+          <table cellspacing="0" cellpadding="0" border="0" align="center" style="margin: 0 auto;">
             <tr>
-              <td>
-                <a href="{{accept_link}}" 
-                   style="background-color:#1a73e8; color:#ffffff; font-family:Courier New, monospace; font-size:16px; text-decoration:none; padding:12px 24px; display:inline-block; border-radius:4px;">
-                  Accept
+              <td align="center" style="padding: 4px 6px;">
+                <a href="{{accept_link}}"
+                   style="background-color:#5b21b6; color:#ffffff; font-size:14px; font-weight:700; text-decoration:none; padding:13px 26px; display:inline-block; border-radius:999px;">
+                  Accept Invitation
                 </a>
               </td>
-              <td width="16"></td> <!-- spacer -->
-              <td>
-                <a href="{{reject_link}}" 
-                   style="background-color:#e53935; color:#ffffff; font-family:Courier New, monospace; font-size:16px; text-decoration:none; padding:12px 24px; display:inline-block; border-radius:4px;">
-                  Reject
+              <td align="center" style="padding: 4px 6px;">
+                <a href="{{reject_link}}"
+                   style="background-color:#ffffff; color:#dc2626; border: 1.5px solid #fecaca; font-size:14px; font-weight:700; text-decoration:none; padding:12px 24px; display:inline-block; border-radius:999px;">
+                  Decline
                 </a>
               </td>
             </tr>
           </table>
         </mj-text>
 
-        <mj-text font-family="Poppins, Arial" padding-top="16px">
-          The links will expire after 24 hours.
+        <!-- Expiry Info -->
+        <mj-text padding="0 0 16px 0">
+          <div class="info-card">
+            <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">
+              Invitation Details
+            </div>
+            <div style="font-size: 13px; color: #475569; line-height: 1.55;">
+              • These personal action links expire in <strong>24 hours</strong>.<br/>
+              • Accepting grants immediate entry to <strong>{{room_name}}</strong>.<br/>
+              • If you weren&apos;t expecting this invite, you can safely decline or ignore it.
+            </div>
+          </div>
         </mj-text>
 
-        <mj-text color="red" font-family="Poppins, Arial">
-          Please do not share your invitation links with anyone else.
+        <!-- Privacy Reminder -->
+        <mj-text padding="0">
+          <div class="warn-card">
+            <div style="font-size: 12px; color: #92400e; line-height: 1.55;">
+              <strong>Private Link Notice:</strong> Do not forward or share your invitation links with anyone else, as they are tied specifically to your account.
+            </div>
+          </div>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Footer -->
+    <mj-section padding="20px 16px 32px 16px">
+      <mj-column>
+        <mj-text align="center" font-size="12px" color="#64748b" line-height="1.6">
+          Sent by <strong>StudyRoom</strong> · Collaborative Focus Studio<br/>
+          Need assistance? Contact <a href="mailto:admin.studyroom@gmail.com" style="color: #6d28d9; text-decoration: none;">admin.studyroom@gmail.com</a>
         </mj-text>
       </mj-column>
     </mj-section>

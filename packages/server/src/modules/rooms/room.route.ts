@@ -1,28 +1,49 @@
 import { Router } from "express";
 import { checkAuth, upload, checkVerified } from "@/core/middlewares";
-import { roomController } from "./room.controller";
 import { checkAuthOptional } from "@/core/middlewares/checkAuthOptional";
+import { roomController } from "./room.controller";
+import { discussionController } from "../discussions/discussion.controller";
 
 const router = Router();
 
-router.route('/create').post(checkAuth, checkVerified, upload.single("image"), roomController.createRoom);
-router.route('/').get(checkAuthOptional, roomController.getRooms);
-router.route('/:roomId').get(checkAuthOptional, roomController.getRoom);
-router.route('/update/:roomId').patch(checkAuth, checkVerified, upload.single("image"), roomController.updateRoom);
-router.route('/delete/:roomId').delete(checkAuth, checkVerified, roomController.deleteRoom);
-router.route('/send-invite/:roomId').post(checkAuth, checkVerified, roomController.sendInvite);
-router.route('/accept-invite/:roomId/:token').post(checkAuth, checkVerified, roomController.acceptInvite);
-router.route('/reject-invite/:roomId/:token').delete(checkAuth, checkVerified, roomController.rejectInvite);
-router.route('/remove-user/:roomId/').delete(checkAuth, checkVerified, roomController.removeUser);
-router.route('/block-user/:roomId/').patch(checkAuth, checkVerified, roomController.blockUser);
-router.route('/get-blocked-users/:roomId/').get(checkAuth, checkVerified, roomController.getBlockedUsers);
-router.route('/unblock-user/:roomId/').patch(checkAuth, checkVerified, roomController.unblockUser);
-router.route('/get-invitations/:roomId/').get(checkAuth, checkVerified, roomController.getInvitations);
-router.route('/revoke-invitation/:roomId/').delete(checkAuth, checkVerified, roomController.revokeInvitation);
-router.route('/join-room/:roomId/').patch(checkAuth, checkVerified, roomController.joinRoom);
-router.route('/leave-room/:roomId/').patch(checkAuth, checkVerified, roomController.leaveRoom);
-router.route('/check-member/:roomId/').get(checkAuth, checkVerified, roomController.checkMember);
-router.route('/search-room-users/:roomId').get(checkAuth, checkVerified, roomController.searchUserByNameOrEmail);
-router.route('/:roomId/members').get(checkAuth, checkVerified, roomController.getRoomMembersWithStatus);
+// Room CRUD
+router.route("/")
+    .get(checkAuthOptional, roomController.getRooms)
+    .post(checkAuth, checkVerified, upload.single("image"), roomController.createRoom);
+
+router.route("/:roomId")
+    .get(checkAuthOptional, roomController.getRoom)
+    .patch(checkAuth, checkVerified, upload.single("image"), roomController.updateRoom)
+    .delete(checkAuth, checkVerified, roomController.deleteRoom);
+
+// Room Membership (define /members/me before /members/:userId)
+router.get("/:roomId/members", checkAuth, checkVerified, roomController.getRoomMembersWithStatus);
+router.route("/:roomId/members/me")
+    .get(checkAuth, checkVerified, roomController.checkMember)
+    .post(checkAuth, checkVerified, roomController.joinRoom)
+    .delete(checkAuth, checkVerified, roomController.leaveRoom);
+router.delete("/:roomId/members/:userId", checkAuth, checkVerified, roomController.removeUser);
+
+// Room Moderation / Blocks
+router.route("/:roomId/blocks")
+    .get(checkAuth, checkVerified, roomController.getBlockedUsers)
+    .post(checkAuth, checkVerified, roomController.blockUser);
+router.delete("/:roomId/blocks/:userId", checkAuth, checkVerified, roomController.unblockUser);
+
+// Room Invitations (define /invitations/users/:userId before /invitations/:token)
+router.route("/:roomId/invitations")
+    .get(checkAuth, checkVerified, roomController.getInvitations)
+    .post(checkAuth, checkVerified, roomController.sendInvite);
+router.delete("/:roomId/invitations/users/:userId", checkAuth, checkVerified, roomController.revokeInvitation);
+router.post("/:roomId/invitations/:token/accept", checkAuth, checkVerified, roomController.acceptInvite);
+router.delete("/:roomId/invitations/:token", checkAuth, checkVerified, roomController.rejectInvite);
+
+// Invitable User Search
+router.get("/:roomId/invitable-users", checkAuth, checkVerified, roomController.searchUserByNameOrEmail);
+
+// Room Discussions
+router.route("/:roomId/discussions")
+    .get(checkAuthOptional, discussionController.getDiscussions)
+    .post(checkAuth, checkVerified, discussionController.createDiscussion);
 
 export { router as roomRouter };

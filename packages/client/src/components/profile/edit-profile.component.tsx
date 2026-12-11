@@ -40,7 +40,7 @@ export default function EditProfileComponent({ setIsEditing, profile, getUsrProf
         setLoading(true);
 
         try {
-            const response = await axiosInstance.patch<ServerResponse<null>>('/profile/update', updatedProfileData, {
+            const response = await axiosInstance.patch<ServerResponse<null>>('/profiles/me', updatedProfileData, {
                 headers: {
                     Authorization: `Bearer ${authToken}`
                 }

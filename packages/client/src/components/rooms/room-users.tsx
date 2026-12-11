@@ -1,6 +1,6 @@
 import type { Room, RoomUser } from "@/interfaces/room"
 import type React from "react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -14,7 +14,9 @@ import {
     UserMinus,
     Users,
     ShieldBan,
-    Sparkles
+    Sparkles,
+    Search,
+    X,
 } from "lucide-react"
 
 import { useNavigate } from "react-router-dom"
@@ -41,6 +43,7 @@ export default function RoomUsersComponent({
 }: RoomUsersComponentProps) {
     const navigate = useNavigate()
 
+    const [memberQuery, setMemberQuery] = useState("")
     const [reason, setReason] = useState("")
     const [target, setTarget] = useState<RoomUser | null>(null)
 
@@ -52,6 +55,28 @@ export default function RoomUsersComponent({
         ? { Authorization: `Bearer ${authToken}` }
         : undefined
 
+    const filteredUsers = useMemo(() => {
+        const q = memberQuery.trim().toLowerCase()
+        const base = q
+            ? room_users.filter(
+                  (u) =>
+                      u.name.toLowerCase().includes(q) ||
+                      u.username.toLowerCase().includes(q) ||
+                      u.handle.toLowerCase().includes(q)
+              )
+            : room_users
+
+        return [...base].sort((a, b) => {
+            if (a._id === creatorId) return -1
+            if (b._id === creatorId) return 1
+            return a.name.localeCompare(b.name)
+        })
+    }, [room_users, memberQuery, creatorId])
+
+    const onlineUsers = filteredUsers.filter((u) => u.active)
+    const offlineUsers = filteredUsers.filter((u) => !u.active)
+    const totalOnline = room_users.filter((u) => u.active).length
+
     const updateRoom = (update: Partial<Room>) => {
         setRoomDetails(prev => (prev ? { ...prev, ...update } : null))
     }
@@ -62,9 +87,8 @@ export default function RoomUsersComponent({
         setRemovingUserId(userId)
 
         try {
-            await axiosInstance.delete(`/rooms/remove-user/${roomId}`, {
+            await axiosInstance.delete(`/rooms/${roomId}/members/${userId}`, {
                 headers: authHeaders,
-                data: { userToRemoveId: userId }
             })
 
             updateRoom({
@@ -80,8 +104,8 @@ export default function RoomUsersComponent({
         setBlockingUserId(target._id)
 
         try {
-            await axiosInstance.patch(
-                `/rooms/block-user/${roomId}`,
+            await axiosInstance.post(
+                `/rooms/${roomId}/blocks`,
                 {
                     userToBlockId: target._id,
                     reason
@@ -107,9 +131,8 @@ export default function RoomUsersComponent({
         setUnblockingUserId(user._id)
 
         try {
-            await axiosInstance.patch(
-                `/rooms/unblock-user/${roomId}`,
-                { blockedUserId: user._id },
+            await axiosInstance.delete(
+                `/rooms/${roomId}/blocks/${user._id}`,
                 { headers: authHeaders }
             )
 
@@ -122,104 +145,152 @@ export default function RoomUsersComponent({
         }
     }
 
-    return (
-        <div className="flex flex-col h-full w-full bg-slate-50/95 dark:bg-slate-900/60 backdrop-blur-xs">
-            {/* Header */}
-            <div className="h-12 border-b border-border/40 px-4 flex items-center gap-2 text-sm font-semibold text-foreground select-none shrink-0 bg-slate-100/20 dark:bg-slate-950/20">
-                <Users className="h-4 w-4 text-muted-foreground" />
-                <span>Student Roster</span>
-                <span className="ml-auto bg-slate-200/60 dark:bg-slate-800/60 text-xs font-semibold px-2.5 py-0.5 rounded-full text-muted-foreground select-none">
-                    {room_users.length}
-                </span>
-            </div>
-
-            {/* List */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-4 scrollbar-thin scrollbar-thumb-border">
-                <div>
-                    <h3 className="px-2 pb-1.5 text-[11px] font-bold tracking-wider text-muted-foreground/80 uppercase select-none">
-                        Active Members — {room_users.length}
-                    </h3>
-                    <div className="space-y-0.5">
-                        {room_users.map(user => {
-                            const isUserCreator = user._id === creatorId
-                            return (
-                                <div
-                                    key={user._id}
-                                    className="group/item flex items-center justify-between rounded-xl p-1.5 hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition duration-150 cursor-pointer border border-transparent"
-                                    onClick={() => navigate(`/profile/${user.handle}`)}
-                                >
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <div className="relative shrink-0">
-                                            <Avatar className="h-8 w-8 ring-1 ring-primary/10">
-                                                <AvatarImage src={user.avatar || "/user.png"} />
-                                                <AvatarFallback className="bg-primary/5 text-primary text-xs font-bold">
-                                                    {user.name.slice(0, 2).toUpperCase()}
-                                                </AvatarFallback>
-                                            </Avatar>
-                                            <span className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full border border-background dark:border-slate-900 ${
-                                                user.active ? "bg-emerald-500 animate-pulse" : "bg-zinc-400"
-                                            }`} />
-                                        </div>
-                                        <div className="flex flex-col min-w-0">
-                                            <span className="text-xs font-medium text-foreground truncate flex items-center gap-1">
-                                                {user.name}
-                                                {isUserCreator && (
-                                                    <span title="Room Mentor / Host">
-                                                        <Sparkles className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                                                    </span>
-                                                )}
-                                            </span>
-                                            <span className="text-[10px] text-muted-foreground truncate font-mono">
-                                                @{user.username}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    {/* Action Buttons on Hover */}
-                                    {isOwner && !isUserCreator && (
-                                        <div className="flex items-center gap-1 opacity-0 group-hover/item:opacity-100 transition-opacity duration-150 shrink-0">
-                                            <button
-                                                className="h-6 w-6 rounded-md text-muted-foreground hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center cursor-pointer transition border border-transparent"
-                                                onClick={(e) => removeUser(user._id, e)}
-                                                disabled={removingUserId === user._id}
-                                                title="Remove student"
-                                            >
-                                                {removingUserId === user._id ? (
-                                                    <Loader2 className="h-3 w-3 animate-spin text-red-500" />
-                                                ) : (
-                                                    <UserMinus className="h-3.5 w-3.5" />
-                                                )}
-                                            </button>
-
-                                            <button
-                                                className="h-6 w-6 rounded-md text-muted-foreground hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center cursor-pointer transition border border-transparent"
-                                                onClick={(e) => {
-                                                    e.stopPropagation()
-                                                    setTarget(user)
-                                                }}
-                                                title="Block student"
-                                            >
-                                                <ShieldBan className="h-3.5 w-3.5" />
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-                            )
-                        })}
+    const renderMemberRow = (user: RoomUser) => {
+        const isUserCreator = user._id === creatorId
+        return (
+            <div
+                key={user._id}
+                className="group/item flex items-center justify-between rounded-xl p-1.5 hover:bg-background/70 transition duration-150 cursor-pointer border border-transparent"
+                onClick={() => navigate(`/profile/${user.handle}`)}
+            >
+                <div className="flex items-center gap-2 min-w-0">
+                    <div className="relative shrink-0">
+                        <Avatar className={`h-8 w-8 ring-1 ${user.active ? "ring-emerald-500/35" : "ring-primary/10 opacity-80"}`}>
+                            <AvatarImage src={user.avatar || "/user.png"} />
+                            <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
+                                {user.name.slice(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                        </Avatar>
+                        <span
+                            className={`absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full border-2 border-card ${
+                                user.active ? "bg-emerald-500" : "bg-zinc-400"
+                            }`}
+                        />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                        <span className="text-xs font-medium text-foreground truncate flex items-center gap-1">
+                            <span className="truncate">{user.name}</span>
+                            {isUserCreator && (
+                                <span title="Room Host">
+                                    <Sparkles className="h-3 w-3 text-amber-500 fill-amber-500 shrink-0" />
+                                </span>
+                            )}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground truncate font-mono">
+                            @{user.username}
+                        </span>
                     </div>
                 </div>
 
+                {isOwner && !isUserCreator && (
+                    <div className="flex items-center gap-1 opacity-0 group-hover/item:opacity-100 transition-opacity duration-150 shrink-0">
+                        <button
+                            className="h-6 w-6 rounded-md text-muted-foreground hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center cursor-pointer transition"
+                            onClick={(e) => removeUser(user._id, e)}
+                            disabled={removingUserId === user._id}
+                            title="Remove student"
+                        >
+                            {removingUserId === user._id ? (
+                                <Loader2 className="h-3 w-3 animate-spin text-red-500" />
+                            ) : (
+                                <UserMinus className="h-3.5 w-3.5" />
+                            )}
+                        </button>
+
+                        <button
+                            className="h-6 w-6 rounded-md text-muted-foreground hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center cursor-pointer transition"
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                setTarget(user)
+                            }}
+                            title="Block student"
+                        >
+                            <ShieldBan className="h-3.5 w-3.5" />
+                        </button>
+                    </div>
+                )}
+            </div>
+        )
+    }
+
+    return (
+        <div className="flex flex-col h-full w-full">
+            {/* Header */}
+            <div className="h-14 border-b border-border/45 px-4 flex items-center gap-2 text-sm font-display font-bold text-foreground select-none shrink-0 bg-background/40">
+                <Users className="h-4 w-4 text-muted-foreground" />
+                <span>Student Roster</span>
+                <span className="ml-auto bg-muted text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full text-muted-foreground select-none">
+                    {totalOnline}/{room_users.length}
+                </span>
+            </div>
+
+            {/* Only show search when roster grows beyond 6 members */}
+            {room_users.length > 6 && (
+                <div className="px-3 pt-2.5 pb-1 shrink-0">
+                    <div className="relative flex items-center">
+                        <Search className="absolute left-2.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                        <input
+                            type="text"
+                            value={memberQuery}
+                            onChange={(e) => setMemberQuery(e.target.value)}
+                            placeholder="Find member..."
+                            className="w-full h-8 rounded-lg bg-background/70 border border-border/50 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary"
+                        />
+                        {memberQuery && (
+                            <button
+                                type="button"
+                                onClick={() => setMemberQuery("")}
+                                className="absolute right-2 text-muted-foreground hover:text-foreground cursor-pointer"
+                                aria-label="Clear member filter"
+                            >
+                                <X className="h-3 w-3" />
+                            </button>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* List */}
+            <div className="flex-1 overflow-y-auto p-3 space-y-4">
+                {onlineUsers.length > 0 && (
+                    <div>
+                        <h3 className="px-2 pb-1.5 text-[10px] font-mono font-bold tracking-wider text-emerald-600 dark:text-emerald-400 uppercase select-none">
+                            Online — {onlineUsers.length}
+                        </h3>
+                        <div className="space-y-0.5">
+                            {onlineUsers.map(renderMemberRow)}
+                        </div>
+                    </div>
+                )}
+
+                {offlineUsers.length > 0 && (
+                    <div>
+                        <h3 className="px-2 pb-1.5 text-[10px] font-mono font-bold tracking-wider text-muted-foreground/80 uppercase select-none">
+                            Offline — {offlineUsers.length}
+                        </h3>
+                        <div className="space-y-0.5">
+                            {offlineUsers.map(renderMemberRow)}
+                        </div>
+                    </div>
+                )}
+
+                {filteredUsers.length === 0 && (
+                    <p className="text-xs text-muted-foreground text-center py-6">
+                        {memberQuery ? "No matching members" : "No members yet"}
+                    </p>
+                )}
+
                 {/* Blocked Users */}
                 {isOwner && blocked_users.length > 0 && (
-                    <div>
-                        <h3 className="px-2 pb-1.5 text-[11px] font-bold tracking-wider text-muted-foreground/80 uppercase select-none">
+                    <div className="pt-2 border-t border-border/40">
+                        <h3 className="px-2 pb-1.5 text-[10px] font-mono font-bold tracking-wider text-rose-500 uppercase select-none">
                             Suspended — {blocked_users.length}
                         </h3>
                         <div className="space-y-0.5">
                             {blocked_users.map(user => (
                                 <div
                                     key={user._id}
-                                    className="group/item flex items-center justify-between rounded-xl p-1.5 hover:bg-slate-200/50 dark:hover:bg-slate-800/40 transition duration-150 cursor-pointer border border-transparent"
+                                    className="group/item flex items-center justify-between rounded-xl p-1.5 hover:bg-background/70 transition duration-150 cursor-pointer border border-transparent"
                                     onClick={() => navigate(`/profile/${user.handle}`)}
                                 >
                                     <div className="flex items-center gap-2 min-w-0">
@@ -240,7 +311,7 @@ export default function RoomUsersComponent({
                                     </div>
 
                                     <button
-                                        className="h-6 w-6 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 flex items-center justify-center cursor-pointer transition shrink-0 border border-transparent"
+                                        className="h-6 w-6 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 flex items-center justify-center cursor-pointer transition shrink-0"
                                         onClick={(e) => unblockUser(user, e)}
                                         disabled={unblockingUserId === user._id}
                                         title="Restore student access"
@@ -262,22 +333,22 @@ export default function RoomUsersComponent({
             <Dialog open={!!target} onOpenChange={() => { setTarget(null); setReason("") }}>
                 <DialogContent className="max-w-md rounded-2xl">
                     <DialogHeader>
-                        <DialogTitle>Suspend {target?.name}</DialogTitle>
+                        <DialogTitle className="font-display">Suspend {target?.name}</DialogTitle>
                     </DialogHeader>
 
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                         <div className="space-y-2">
                             <Label>Suspension Reason</Label>
                             <Input
                                 value={reason}
                                 onChange={(e) => setReason(e.target.value)}
-                                placeholder="Enter reason (e.g. spamming, inappropriate behavior)"
+                                placeholder="Enter reason (e.g. spamming, off-topic disruption)"
                                 className="h-10 rounded-xl"
                             />
                         </div>
 
                         <Button
-                            className="w-full rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                            className="w-full rounded-full bg-destructive hover:bg-destructive/90 text-destructive-foreground cursor-pointer"
                             disabled={!reason.trim() || blockingUserId === target?._id}
                             onClick={blockUser}
                         >
