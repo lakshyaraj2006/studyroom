@@ -31,7 +31,7 @@ export default function VerificationWidget({ email, onVerified }: VerificationWi
 
         setLoading(true);
         try {
-            const response = await axiosPrivate.post("/users/verify-email", {
+            const response = await axiosPrivate.post("/users/email/verify", {
                 email,
                 code: code.trim()
             });
@@ -56,7 +56,7 @@ export default function VerificationWidget({ email, onVerified }: VerificationWi
     const handleResend = async () => {
         setResending(true);
         try {
-            await axiosPrivate.post("/users/resend-code", { email });
+            await axiosPrivate.post("/users/email/resend-verification", { email });
             toast.success("Verification code has been resent to your email.");
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to resend verification code.");
@@ -78,7 +78,7 @@ export default function VerificationWidget({ email, onVerified }: VerificationWi
 
         setLoading(true);
         try {
-            await axiosPrivate.post("/users/change-email", {
+            await axiosPrivate.patch("/users/me/email", {
                 email: newEmail.trim()
             });
             

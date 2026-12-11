@@ -1,28 +1,33 @@
 import { Router } from "express";
-import { userController } from "./user.controller";
-import { checkAuth } from "@/core/middlewares";
 import passport from "passport";
+import { checkAuth } from "@/core/middlewares";
+import { userController } from "./user.controller";
 
 const router = Router();
 
-router.route("/create").post(userController.createUser);
-router.route("/resend-code").post(userController.resendVerificationCode);
-router.route("/verify-email").post(userController.verifyEmail);
-router.route("/login").post(userController.loginUser);
-router.route("/logout").post(checkAuth, userController.logoutUser);
-router.route("/change-email").post(checkAuth, userController.changeEmail);
-router.route("/rotate").post(userController.rotateAccessAndRefreshTokens);
-router.route("/forgot-password").post(userController.forgotPassword);
-router.route("/forgot-password-reset").post(userController.forgotPasswordReset);
+// Registration & Session Management
+router.post("/", userController.createUser);
+router.post("/login", userController.loginUser);
+router.post("/logout", checkAuth, userController.logoutUser);
+router.post("/refresh", userController.rotateAccessAndRefreshTokens);
 
-router.get("/google", passport.authenticate("google", {
-    scope: ["profile", "email"],
-    session: false,
-}));
+// Email Verification & Email Update
+router.post("/email/verify", userController.verifyEmail);
+router.post("/email/resend-verification", userController.resendVerificationCode);
+router.patch("/me/email", checkAuth, userController.changeEmail);
 
+// Password Recovery
+router.post("/password/forgot", userController.forgotPassword);
+router.post("/password/reset", userController.forgotPasswordReset);
+
+// Google OAuth
 router.get(
-    "/google/callback",
-    userController.googleCallback
+    "/google",
+    passport.authenticate("google", {
+        scope: ["profile", "email"],
+        session: false,
+    })
 );
+router.get("/google/callback", userController.googleCallback);
 
 export { router as userRouter };

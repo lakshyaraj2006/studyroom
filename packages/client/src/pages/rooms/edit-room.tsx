@@ -5,13 +5,14 @@ import { useAuth } from "@/hooks/useAuth";
 import type { Room } from "@/interfaces/room";
 import axiosInstance from "@/lib/api";
 import type { ServerResponse } from "@/interfaces/server-response";
+import { AxiosError } from "axios";
 import {
     Loader2Icon,
-    FileQuestionIcon,
     SparklesIcon,
-    ShieldAlertIcon
+    CheckCircle2
 } from "lucide-react";
 import SEO from "@/components/seo.component";
+import NotFoundPage from "../error/NotFound";
 
 type LoadingState =
     | "idle"
@@ -23,7 +24,8 @@ export default function EditRoom() {
     const { authToken, usrInfo } = useAuth();
 
     const [roomDetails, setRoomDetails] = useState<Room | null>(null);
-    const [loading, setLoading] = useState<LoadingState>("idle");
+    const [loading, setLoading] = useState<LoadingState>("fetchingRoom");
+    const [errorStatus, setErrorStatus] = useState<number | null>(null);
 
     useEffect(() => {
         if (roomId) {
@@ -33,6 +35,7 @@ export default function EditRoom() {
 
     const fetchRoomDetails = async () => {
         setLoading("fetchingRoom");
+        setErrorStatus(null);
 
         try {
             const headers = authToken
@@ -47,6 +50,11 @@ export default function EditRoom() {
             setRoomDetails(res.data.data);
         } catch (err) {
             console.error(err);
+            if (err instanceof AxiosError) {
+                setErrorStatus(err.response?.status ?? 500);
+            } else {
+                setErrorStatus(500);
+            }
         } finally {
             setLoading("idle");
         }
@@ -54,14 +62,14 @@ export default function EditRoom() {
 
     if (loading === "fetchingRoom") {
         return (
-            <div className="min-h-screen bg-background flex items-center justify-center px-4">
-                <div className="bg-card border border-border/40 rounded-2xl shadow-lg p-10 flex flex-col items-center gap-5 max-w-md w-full">
-                    <div className="p-4 rounded-full bg-primary/10">
+            <div className="min-h-screen bg-studio-mesh flex items-center justify-center px-4">
+                <div className="glass-surface rounded-3xl p-10 flex flex-col items-center gap-5 max-w-md w-full">
+                    <div className="p-4 rounded-2xl bg-primary/10">
                         <Loader2Icon className="animate-spin text-primary w-8 h-8" />
                     </div>
 
                     <div className="text-center space-y-2">
-                        <h2 className="text-xl font-semibold text-foreground">
+                        <h2 className="font-display text-xl font-bold text-foreground">
                             Fetching Room Details
                         </h2>
                         <p className="text-muted-foreground text-sm">
@@ -73,117 +81,98 @@ export default function EditRoom() {
         );
     }
 
+    if (errorStatus && errorStatus >= 500) {
+        return (
+            <NotFoundPage
+                embedded
+                statusCode={errorStatus}
+                title="Unable to load room"
+                message="Something went wrong while fetching room settings. Please try again."
+                onRetry={fetchRoomDetails}
+            />
+        );
+    }
+
     if (!roomDetails) {
         return (
-            <div className="min-h-screen bg-background flex items-center justify-center px-4">
-                <div className="bg-card border border-border/40 rounded-2xl shadow-lg p-10 flex flex-col items-center gap-5 max-w-md w-full">
-                    <div className="p-4 rounded-full bg-muted">
-                        <FileQuestionIcon className="text-muted-foreground w-8 h-8" />
-                    </div>
-
-                    <div className="text-center space-y-2">
-                        <h2 className="text-xl font-semibold text-foreground">
-                            Room Not Found
-                        </h2>
-                        <p className="text-muted-foreground text-sm">
-                            This room may have been removed or the link is invalid.
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <NotFoundPage
+                embedded
+                statusCode={errorStatus || 404}
+                title="Room not found"
+                message="This room may have been removed or the link is invalid."
+            />
         );
     }
 
     if (usrInfo?.id !== roomDetails.room_creator._id) {
         return (
-            <div className="min-h-screen bg-background flex items-center justify-center px-4">
-                <div className="bg-card border border-destructive/20 rounded-2xl shadow-lg p-10 flex flex-col items-center gap-5 max-w-md w-full">
-                    <div className="p-4 rounded-full bg-destructive/10">
-                        <ShieldAlertIcon className="text-destructive w-8 h-8" />
-                    </div>
-
-                    <div className="text-center space-y-2">
-                        <h2 className="text-xl font-semibold text-destructive">
-                            Access Restricted
-                        </h2>
-                        <p className="text-muted-foreground text-sm">
-                            Only the room creator can modify these details.
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <NotFoundPage
+                embedded
+                statusCode={403}
+                title="Access restricted"
+                message="Only the room creator can modify these room settings."
+            />
         );
     }
 
     return (
-        <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+        <div className="min-h-screen bg-studio-mesh text-foreground transition-colors duration-300 relative overflow-hidden">
             <SEO
                 title={roomDetails ? `Edit ${roomDetails.room_name}` : "Edit Room"}
                 description="Modify your study room settings, description, tags, and privacy levels."
                 keywords="edit study room, update room details, study group settings"
             />
-            <div className="container max-w-6xl mx-auto px-4 py-12">
-                <div className="grid md:grid-cols-2 gap-10 items-center">
+            <div className="absolute inset-0 bg-dot-matrix opacity-35 pointer-events-none" />
 
+            <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+                <div className="grid lg:grid-cols-12 gap-10 items-start">
                     {/* Left Hero Section */}
-                    <div className="space-y-8">
-                        <div className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-full bg-primary/10 text-primary font-medium">
-                            <SparklesIcon className="w-4 h-4" />
-                            Refine your learning space
-                        </div>
-
-                        <div className="space-y-5">
-                            <h1 className="text-4xl md:text-5xl font-bold leading-tight tracking-tight text-foreground">
-                                Shape your{" "}
-                               <span className="bg-gradient-to-r from-primary to-indigo-600 bg-clip-text text-transparent">
-                                    room experience
-                                </span>
-                            </h1>
-
-                            <p className="text-muted-foreground text-lg leading-relaxed max-w-lg">
-                                Keep your study room fresh, focused, and aligned
-                                with your learning goals. Update details, refine
-                                topics, and make collaboration effortless.
-                            </p>
+                    <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-full bg-primary/10 border border-primary/20 text-primary font-semibold">
+                            <SparklesIcon className="w-3.5 h-3.5" />
+                            <span>Refine Your Studio</span>
                         </div>
 
                         <div className="space-y-4">
-                            <div className="flex items-start gap-3">
-                                <div className="w-2 h-2 rounded-full bg-primary mt-2" />
-                                <p className="text-muted-foreground">
-                                    Adjust topics to reflect your current focus
-                                </p>
-                            </div>
+                            <h1 className="font-display text-3xl md:text-5xl font-bold leading-[1.1] tracking-tight text-foreground">
+                                Shape Your{" "}
+                                <span className="text-gradient-studio">
+                                    Room Experience
+                                </span>
+                            </h1>
 
-                            <div className="flex items-start gap-3">
-                                <div className="w-2 h-2 rounded-full bg-primary mt-2" />
-                                <p className="text-muted-foreground">
-                                    Refresh the room identity with a new tagline
-                                </p>
-                            </div>
+                            <p className="text-muted-foreground text-base leading-relaxed">
+                                Keep your study room fresh, focused, and aligned with your learning goals. Update details, refine topics, and manage visibility.
+                            </p>
+                        </div>
 
-                            <div className="flex items-start gap-3">
-                                <div className="w-2 h-2 rounded-full bg-primary mt-2" />
-                                <p className="text-muted-foreground">
-                                    Control privacy and collaboration settings
-                                </p>
-                            </div>
+                        <div className="space-y-3 pt-2">
+                            {[
+                                "Adjust topics to reflect your current focus",
+                                "Refresh the room identity with a new tagline or cover",
+                                "Switch visibility between public and invite-only",
+                            ].map((point) => (
+                                <div key={point} className="flex items-start gap-3 text-sm text-foreground/85">
+                                    <CheckCircle2 size={17} className="text-primary shrink-0 mt-0.5" />
+                                    <span>{point}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
 
-                    <div className="bg-card border border-border/40 rounded-2xl shadow-xl shadow-primary/5 p-6 md:p-8">
-                        <div className="mb-6 space-y-2">
-                            <h2 className="text-2xl font-semibold text-foreground">
+                    <div className="lg:col-span-7 glass-surface rounded-3xl p-6 md:p-8">
+                        <div className="mb-6 pb-4 border-b border-border/50 space-y-1">
+                            <h2 className="font-display text-2xl font-bold text-foreground">
                                 Edit Room Details
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                Fine-tune your room in just a few moments
+                                Fine-tune your room settings in just a few moments
                             </p>
                         </div>
 
                         <RoomForm
-                             initialData={roomDetails}
-                             roomId={roomId}
+                            initialData={roomDetails}
+                            roomId={roomId}
                         />
                     </div>
                 </div>

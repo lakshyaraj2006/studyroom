@@ -26,7 +26,7 @@ export default function ContactForm() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
             toast.error("Please fill in all required fields!");
             return;
@@ -34,7 +34,7 @@ export default function ContactForm() {
 
         setLoading(true);
         try {
-            const response = await axiosInstance.post("/contact", formData);
+            const response = await axiosInstance.post("/contacts", formData);
             if (response.data?.success) {
                 toast.success(response.data.message || "Message sent successfully!");
                 setFormData({
@@ -58,13 +58,16 @@ export default function ContactForm() {
     };
 
     return (
-        <Card className="border border-border/40 bg-card/70 backdrop-blur-md shadow-xl rounded-2xl p-2 md:p-6 transition-colors duration-300">
+        <Card className="glass-surface rounded-3xl p-2 md:p-6 transition-colors duration-300">
             <CardHeader className="space-y-1 pb-4">
-                <CardTitle className="text-2xl font-bold flex items-center gap-2">
-                    <MessageSquare className="text-primary w-6 h-6" /> Send Message
+                <CardTitle className="font-display text-2xl font-bold flex items-center gap-2.5">
+                    <span className="p-2 rounded-xl bg-primary/10 text-primary">
+                        <MessageSquare className="w-5 h-5" />
+                    </span>
+                    Send a Message
                 </CardTitle>
-                <CardDescription className="text-xs">
-                    Send us a message and our support team will get back to you shortly.
+                <CardDescription className="text-xs sm:text-sm">
+                    Fill out the form below and our team will respond within 24 hours.
                 </CardDescription>
             </CardHeader>
 
@@ -72,8 +75,8 @@ export default function ContactForm() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <Label htmlFor="name" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                                <User size={13} /> Name <span className="text-destructive">*</span>
+                            <Label htmlFor="name" className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                                <User size={12} /> Name <span className="text-destructive">*</span>
                             </Label>
                             <Input
                                 type="text"
@@ -82,14 +85,14 @@ export default function ContactForm() {
                                 placeholder="Your Name"
                                 value={formData.name}
                                 onChange={handleChange}
-                                className="rounded-xl border-border/50 focus-visible:ring-primary focus-visible:border-primary transition-all duration-200"
+                                className="h-11 rounded-xl border-border/60 bg-background/70 focus-visible:ring-primary focus-visible:border-primary transition-all duration-200"
                                 required
                             />
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                                <Mail size={13} /> Email <span className="text-destructive">*</span>
+                            <Label htmlFor="email" className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                                <Mail size={12} /> Email <span className="text-destructive">*</span>
                             </Label>
                             <Input
                                 type="email"
@@ -98,15 +101,15 @@ export default function ContactForm() {
                                 placeholder="your.email@example.com"
                                 value={formData.email}
                                 onChange={handleChange}
-                                className="rounded-xl border-border/50 focus-visible:ring-primary focus-visible:border-primary transition-all duration-200"
+                                className="h-11 rounded-xl border-border/60 bg-background/70 focus-visible:ring-primary focus-visible:border-primary transition-all duration-200"
                                 required
                             />
                         </div>
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="subject" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                            <Tag size={13} /> Subject
+                        <Label htmlFor="subject" className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                            <Tag size={12} /> Subject
                         </Label>
                         <Input
                             type="text"
@@ -115,13 +118,13 @@ export default function ContactForm() {
                             placeholder="What is this inquiry about?"
                             value={formData.subject}
                             onChange={handleChange}
-                            className="rounded-xl border-border/50 focus-visible:ring-primary focus-visible:border-primary transition-all duration-200"
+                            className="h-11 rounded-xl border-border/60 bg-background/70 focus-visible:ring-primary focus-visible:border-primary transition-all duration-200"
                         />
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="message" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                            <MessageSquare size={13} /> Message <span className="text-destructive">*</span>
+                        <Label htmlFor="message" className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                            <MessageSquare size={12} /> Message <span className="text-destructive">*</span>
                         </Label>
                         <Textarea
                             id="message"
@@ -130,7 +133,7 @@ export default function ContactForm() {
                             value={formData.message}
                             onChange={handleChange}
                             rows={5}
-                            className="rounded-xl border-border/50 focus-visible:ring-primary focus-visible:border-primary transition-all duration-200 resize-none"
+                            className="rounded-xl border-border/60 bg-background/70 focus-visible:ring-primary focus-visible:border-primary transition-all duration-200 resize-none"
                             required
                         />
                     </div>
@@ -138,7 +141,7 @@ export default function ContactForm() {
                     <Button
                         id="contact-submit-btn"
                         type="submit"
-                        className="w-full flex items-center justify-center gap-2 cursor-pointer rounded-xl font-semibold shadow-md shadow-primary/10 hover:shadow-primary/25 active:scale-95 transition-all duration-300 mt-2"
+                        className="w-full h-11 flex items-center justify-center gap-2 cursor-pointer rounded-full bg-gradient-to-r from-primary to-violet-600 font-semibold shadow-md shadow-primary/20 hover:shadow-primary/35 active:scale-[0.99] transition-all duration-300 mt-2"
                         disabled={loading}
                     >
                         {loading ? (

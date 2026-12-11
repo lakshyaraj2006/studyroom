@@ -42,7 +42,7 @@ export default function DeleteProfileComponent({email, getUsrProfile}: DeletePro
     const handleDeleteClick = async () => {
         setLoading("send-code");
         try {
-            const response = await axiosInstance.post<ServerResponse<null>>('/profile/delete-code', {email}, {
+            const response = await axiosInstance.post<ServerResponse<null>>('/profiles/me/deletion-verification', {email}, {
                 headers: {
                     Authorization: `Bearer ${authToken}`
                 }
@@ -69,10 +69,11 @@ export default function DeleteProfileComponent({email, getUsrProfile}: DeletePro
     const handleConfirmDelete = async () => {
         setLoading("enter-code");
         try {
-            const response = await axiosInstance.post<ServerResponse<null>>('/profile/delete-confirm', {code: deleteCode}, {
+            const response = await axiosInstance.delete<ServerResponse<null>>('/profiles/me', {
                 headers: {
                     Authorization: `Bearer ${authToken}`
-                }
+                },
+                data: {code: deleteCode}
             });
 
             const {success, message} = response.data;

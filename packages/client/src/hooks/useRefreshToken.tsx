@@ -8,7 +8,7 @@ const useRefreshToken = () => {
   const refresh = async () => {
     const response = await axios.post<
       ServerResponse<{ accessToken: string, id: string, username: string, avatar: string | undefined, handle: string }>
-    >("/users/rotate", null, {
+    >("/users/refresh", null, {
       withCredentials: true,
     });
 

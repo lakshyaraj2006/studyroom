@@ -4,15 +4,20 @@ import { checkAuth, upload, checkVerified } from "@/core/middlewares";
 
 const router = Router();
 
-router.route('/get/:userHandle').get(profileController.getUserProfile);
-router.route('/update').patch(checkAuth, checkVerified, profileController.updateUserProfile);
-router.route('/upload-avatar').post(checkAuth, checkVerified, upload.single('image'), profileController.uploadProfilePic);
-router.route('/remove-avatar').delete(checkAuth, checkVerified, profileController.deleteProfilePic);
-router.route('/upload-banner').post(checkAuth, checkVerified, upload.single('image'), profileController.uploadBanner);
-router.route('/remove-banner').delete(checkAuth, checkVerified, profileController.deleteBanner);
-router.route('/follow/:userHandle').post(checkAuth, checkVerified, profileController.followUser);
-router.route('/unfollow/:userHandle').delete(checkAuth, checkVerified, profileController.unfollowUser);
-router.route('/delete-code').post(checkAuth, checkVerified, profileController.sendDeleteUserProfileCode);
-router.route('/delete-confirm').post(checkAuth, checkVerified, profileController.deleteUserProfileConfirm);
+// Current user profile & media (must be defined before /:userHandle)
+router.patch("/me", checkAuth, checkVerified, profileController.updateUserProfile);
+router.delete("/me", checkAuth, checkVerified, profileController.deleteUserProfileConfirm);
+router.post("/me/deletion-verification", checkAuth, checkVerified, profileController.sendDeleteUserProfileCode);
+
+router.post("/me/avatar", checkAuth, checkVerified, upload.single("image"), profileController.uploadProfilePic);
+router.delete("/me/avatar", checkAuth, checkVerified, profileController.deleteProfilePic);
+
+router.post("/me/banner", checkAuth, checkVerified, upload.single("image"), profileController.uploadBanner);
+router.delete("/me/banner", checkAuth, checkVerified, profileController.deleteBanner);
+
+// Public / social profile actions
+router.get("/:userHandle", profileController.getUserProfile);
+router.post("/:userHandle/follow", checkAuth, checkVerified, profileController.followUser);
+router.delete("/:userHandle/follow", checkAuth, checkVerified, profileController.unfollowUser);
 
 export { router as profileRouter };

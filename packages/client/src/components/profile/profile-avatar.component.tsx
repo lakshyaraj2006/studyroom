@@ -40,7 +40,7 @@ export default function ProfileAvatar({
             setAvatarAction("upload")
 
             const response = await axiosInstance.post<ServerResponse<{avatar: string | undefined}>>(
-                "/profile/upload-avatar",
+                "/profiles/me/avatar",
                 formData,
                 {
                     headers: {
@@ -76,7 +76,7 @@ export default function ProfileAvatar({
             setAvatarAction("remove")
 
             const response = await axiosInstance.delete<ServerResponse<null>>(
-                "/profile/remove-avatar",
+                "/profiles/me/avatar",
                 {
                     headers: {
                         Authorization: `Bearer ${authToken}`,

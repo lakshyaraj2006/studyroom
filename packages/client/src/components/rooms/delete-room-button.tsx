@@ -38,7 +38,7 @@ export default function DeleteRoomButton({
         setIsDeleting(true);
 
         try {
-            await axiosInstance.delete(`/rooms/delete/${roomId}`, {
+            await axiosInstance.delete(`/rooms/${roomId}`, {
                 headers: {
                     Authorization: `Bearer ${authToken}`
                 }
@@ -61,7 +61,7 @@ export default function DeleteRoomButton({
                 {trigger || (
                     <Button
                         variant="outline"
-                        className="group border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all"
+                        className="group rounded-full border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300 transition-all cursor-pointer"
                     >
                         <Trash2Icon className="w-4 h-4 mr-2 transition-transform group-hover:scale-110" />
                         Delete Room
@@ -69,27 +69,26 @@ export default function DeleteRoomButton({
                 )}
             </AlertDialogTrigger>
 
-            <AlertDialogContent className="sm:max-w-md rounded-2xl">
+            <AlertDialogContent className="sm:max-w-md rounded-3xl border-border/60 bg-card/95 backdrop-blur-xl">
                 <AlertDialogHeader>
-                    <AlertDialogTitle className="text-xl font-semibold text-red-600">
-                        Delete this room?
+                    <AlertDialogTitle className="font-display text-xl font-bold text-rose-600">
+                        Delete this study room?
                     </AlertDialogTitle>
 
                     <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed">
-                        This action cannot be undone. All room data,
-                        discussions, and associated content will be permanently removed.
+                        This action cannot be undone. All room data, discussions, and invitations will be permanently removed.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
 
                 <AlertDialogFooter className="gap-2">
-                    <AlertDialogCancel className="rounded-xl">
+                    <AlertDialogCancel className="rounded-full cursor-pointer">
                         Cancel
                     </AlertDialogCancel>
 
                     <AlertDialogAction
                         onClick={handleDelete}
                         disabled={isDeleting}
-                        className="bg-red-600 hover:bg-red-700 rounded-xl"
+                        className="bg-rose-600 hover:bg-rose-700 text-white rounded-full cursor-pointer"
                     >
                         {isDeleting ? (
                             <>

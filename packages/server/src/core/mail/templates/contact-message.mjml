@@ -1,80 +1,111 @@
 <mjml>
   <mj-head>
     <mj-title>New Contact Message - StudyRoom</mj-title>
-    <mj-font name="Inter" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <mj-preview>New contact submission from {{name}} ({{email}}): {{subject}}</mj-preview>
+    <mj-font name="Plus Jakarta Sans" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <mj-font name="JetBrains Mono" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&display=swap" />
     <mj-attributes>
-      <mj-all font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" />
-      <mj-text font-size="14px" color="#374151" line-height="1.5" />
+      <mj-all font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" />
+      <mj-text font-size="14px" color="#334155" line-height="1.6" />
     </mj-attributes>
-    <mj-style>
+    <mj-style inline="inline">
+      .meta-card {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 4px 16px;
+      }
       .message-box {
-        background-color: #f9fafb;
-        border-left: 4px solid #4f46e5;
-        padding: 16px;
-        border-radius: 4px;
-        font-family: inherit;
+        background-color: #f5f3ff;
+        border-left: 4px solid #6d28d9;
+        padding: 16px 18px;
+        border-radius: 10px;
+        color: #1e293b;
         white-space: pre-wrap;
+        line-height: 1.65;
       }
     </mj-style>
   </mj-head>
-  <mj-body background-color="#f3f4f6">
-    <!-- Header -->
-    <mj-section background-color="#4f46e5" padding="24px">
+
+  <mj-body background-color="#f1f5f9">
+    <mj-section padding="28px 16px 12px 16px">
       <mj-column>
-        <mj-text font-size="24px" font-weight="700" color="#ffffff" align="center">
-          StudyRoom Support
+        <mj-text align="center" font-size="13px" font-weight="700" color="#6d28d9" letter-spacing="1.5px">
+          STUDYROOM · SUPPORT INBOX
         </mj-text>
-        <mj-text font-size="14px" color="#c7d2fe" align="center" padding-top="4px">
-          New Contact Submission
+      </mj-column>
+    </mj-section>
+
+    <!-- Header -->
+    <mj-section background-color="#5b21b6" border-radius="20px 20px 0 0" padding="32px 28px">
+      <mj-column>
+        <mj-text align="center" padding="0 0 10px 0">
+          <span style="background-color: rgba(255,255,255,0.16); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; padding: 5px 12px; border-radius: 999px; display: inline-block;">
+            NEW CONTACT INQUIRY
+          </span>
+        </mj-text>
+        <mj-text align="center" font-size="24px" font-weight="700" color="#ffffff" padding="0">
+          StudyRoom Support Submission
+        </mj-text>
+        <mj-text align="center" font-size="14px" color="#e0e7ff" padding="8px 0 0 0">
+          A visitor submitted an inquiry via the Contact Us page.
         </mj-text>
       </mj-column>
     </mj-section>
 
     <!-- Content -->
-    <mj-section background-color="#ffffff" padding="32px 24px">
+    <mj-section background-color="#ffffff" padding="32px 28px" border-radius="0 0 20px 20px">
       <mj-column>
-        <mj-text font-size="18px" font-weight="600" color="#111827">
+        <mj-text font-size="16px" font-weight="700" color="#0f172a" padding="0 0 6px 0">
           Hello Admin,
         </mj-text>
-        <mj-text>
-          A user has submitted a message via the StudyRoom contact form. Here are the submission details:
+        <mj-text padding="0 0 18px 0">
+          Review the sender details and message below. You can reply directly to this email to respond to <strong>{{name}}</strong>.
         </mj-text>
 
-        <!-- Sender Info Table -->
-        <mj-table padding-top="16px" padding-bottom="16px">
-          <tr style="border-bottom: 1px solid #e5e7eb; text-align: left;">
-            <th style="padding: 10px 0; color: #4b5563; font-weight: 600; width: 100px;">Sender</th>
-            <td style="padding: 10px 0; color: #111827;">{{name}}</td>
+        <!-- Sender Metadata Card -->
+        <mj-table padding="0 0 22px 0" css-class="meta-card">
+          <tr style="border-bottom: 1px solid #e2e8f0; text-align: left;">
+            <th style="padding: 12px 0; color: #64748b; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; width: 100px;">Sender</th>
+            <td style="padding: 12px 0; color: #0f172a; font-weight: 600;">{{name}}</td>
           </tr>
-          <tr style="border-bottom: 1px solid #e5e7eb; text-align: left;">
-            <th style="padding: 10px 0; color: #4b5563; font-weight: 600;">Email</th>
-            <td style="padding: 10px 0; color: #4f46e5; font-weight: 500;">
-              <a href="mailto:{{email}}" style="color: #4f46e5; text-decoration: none;">{{email}}</a>
+          <tr style="border-bottom: 1px solid #e2e8f0; text-align: left;">
+            <th style="padding: 12px 0; color: #64748b; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;">Email</th>
+            <td style="padding: 12px 0; font-family: 'JetBrains Mono', monospace; font-size: 13px;">
+              <a href="mailto:{{email}}" style="color: #6d28d9; font-weight: 600; text-decoration: none;">{{email}}</a>
             </td>
           </tr>
-          <tr style="border-bottom: 1px solid #e5e7eb; text-align: left;">
-            <th style="padding: 10px 0; color: #4b5563; font-weight: 600;">Subject</th>
-            <td style="padding: 10px 0; color: #111827;">{{subject}}</td>
+          <tr style="text-align: left;">
+            <th style="padding: 12px 0; color: #64748b; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;">Subject</th>
+            <td style="padding: 12px 0; color: #0f172a; font-weight: 600;">{{subject}}</td>
           </tr>
         </mj-table>
 
-        <mj-text font-weight="600" color="#111827" padding-top="8px">
-          Message Content:
+        <mj-text font-size="12px" font-weight="700" color="#64748b" letter-spacing="0.8px" padding="0 0 8px 0">
+          MESSAGE CONTENT
         </mj-text>
-        
-        <mj-text>
+
+        <mj-text padding="0 0 24px 0">
           <div class="message-box">
             {{message}}
           </div>
+        </mj-text>
+
+        <!-- Quick Reply CTA -->
+        <mj-text align="center" padding="0">
+          <a href="mailto:{{email}}?subject=Re:%20{{subject}}"
+             style="background-color:#5b21b6; color:#ffffff; font-size:14px; font-weight:700; text-decoration:none; padding:12px 26px; display:inline-block; border-radius:999px;">
+            Reply to {{name}}
+          </a>
         </mj-text>
       </mj-column>
     </mj-section>
 
     <!-- Footer -->
-    <mj-section background-color="#f9fafb" padding="16px">
+    <mj-section padding="20px 16px 32px 16px">
       <mj-column>
-        <mj-text font-size="12px" color="#9ca3af" align="center">
-          This is an automated notification from StudyRoom. You can reply directly to this email to contact the sender.
+        <mj-text align="center" font-size="12px" color="#64748b" line-height="1.6">
+          Automated notification from <strong>StudyRoom</strong> Contact Form · Reply-To is set to {{email}}
         </mj-text>
       </mj-column>
     </mj-section>

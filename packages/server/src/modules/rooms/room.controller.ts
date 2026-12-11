@@ -129,7 +129,7 @@ const rejectInvite = asyncHandler(
 const removeUser = asyncHandler(
     async (req: Request, res: Response) => {
         const { roomId } = req.params;
-        const { userToRemoveId } = req.body;
+        const userToRemoveId = req.params.userId || req.body?.userToRemoveId;
         const result = await roomService.removeUser(req.user as string, userToRemoveId, roomId);
 
         broadcastUserLeft(roomId, userToRemoveId);
@@ -175,7 +175,7 @@ const getBlockedUsers = asyncHandler(
 const unblockUser = asyncHandler(
     async (req: Request, res: Response) => {
         const { roomId } = req.params;
-        const { blockedUserId } = req.body;
+        const blockedUserId = req.params.userId || req.body?.blockedUserId;
 
         if (!roomId) throw new ApiError(400, "Room Id is required!");
         if (!blockedUserId) throw new ApiError(400, "Blocked User Id is required!");
@@ -208,11 +208,12 @@ const getInvitations = asyncHandler(
 
 const revokeInvitation = asyncHandler(
     async (req: Request, res: Response) => {
+        const sentToUserId = req.params.userId || req.body?.sent_to_user;
 
         if (!req.params.roomId) throw new ApiError(400, "Room Id is required!");
-        if (!req.body.sent_to_user) throw new ApiError(400, "Sent to user id is required!");
+        if (!sentToUserId) throw new ApiError(400, "Sent to user id is required!");
 
-        const { revokedUserName } = await roomService.revokeInvitation(req.user as string, req.body.sent_to_user as string, req.params.roomId as string);
+        const { revokedUserName } = await roomService.revokeInvitation(req.user as string, sentToUserId as string, req.params.roomId as string);
 
         return res
             .status(200)

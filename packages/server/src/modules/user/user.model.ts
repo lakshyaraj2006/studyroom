@@ -130,6 +130,11 @@ const UserSchema = new Schema<IUser>({
 UserSchema.pre<IUser>("save", async function () {
     if (this.isModified("password") && this.password) {
         this.password = await argon2.hash(this.password);
+        if (!this.providers) {
+            this.providers = ["local"];
+        } else if (!this.providers.includes("local")) {
+            this.providers.push("local");
+        }
     }
 
     if (!this.handle && this.username && this.username !== "[deletedUser]") {

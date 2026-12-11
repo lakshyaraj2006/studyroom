@@ -10,7 +10,8 @@ import {
 } from "./discussion.socket";
 
 const createDiscussion = asyncHandler(async (req: Request, res: Response) => {
-    const { roomId, content } = req.body;
+    const roomId = req.params.roomId || req.body?.roomId;
+    const { content } = req.body;
     const userId = req.user as string;
 
     if (!roomId) {

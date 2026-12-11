@@ -19,7 +19,7 @@ export default function FollowUnfollowComponent({ isFollowing, setIsFollowing, u
     const handleFollow = async () => {
         setIsFollowing(true);
         try {
-            const response = await axiosInstance.post<ServerResponse<null>>(`/profile/follow/${usrHandle}`, null, {
+            const response = await axiosInstance.post<ServerResponse<null>>(`/profiles/${usrHandle}/follow`, null, {
                 headers: {
                     Authorization: `Bearer ${authToken}`
                 }
@@ -48,7 +48,7 @@ export default function FollowUnfollowComponent({ isFollowing, setIsFollowing, u
     const handleUnfollow = async () => {
         setIsFollowing(false);
         try {
-            const response = await axiosInstance.delete<ServerResponse<null>>(`/profile/unfollow/${usrHandle}`, {
+            const response = await axiosInstance.delete<ServerResponse<null>>(`/profiles/${usrHandle}/follow`, {
                 headers: {
                     Authorization: `Bearer ${authToken}`
                 }

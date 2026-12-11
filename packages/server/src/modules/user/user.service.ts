@@ -6,6 +6,7 @@ import { RefreshTokenPayloadType } from "@/shared/types/jwtPayloadCustom";
 import { generateVerificationCode } from "@/shared/lib/generateVerificationCode";
 import { sendForgotPasswordEmail } from "@/jobs/emails/sendForgotPasswordEmail";
 import { sendVerificationEmail } from "@/jobs/emails/sendVerificationEmail";
+import { passwordValidationService } from "./password-validation.service";
 
 const createUser = async (name: string, username: string, email: string, password: string, cpassword: string) => {
     // check for empty fields
@@ -40,6 +41,13 @@ const createUser = async (name: string, username: string, email: string, passwor
                 throw new ApiError(400, "Passwords do not match!");
             }
             else {
+                // validate password strength & check against commonly used / breached passwords
+                await passwordValidationService.validatePassword(password, {
+                    name,
+                    username,
+                    email,
+                });
+
                 // generate the verification code
                 const verifyCode = generateVerificationCode();
 
@@ -181,14 +189,22 @@ const loginUser = async (identifier: string, password: string) => {
         if (!user) {
             throw new ApiError(401, "Invalid credentials!");
         } else {
-            if (!user.providers.includes("local")) {
-                throw new ApiError(409, "Password sign in is not enabled for this account.");
+            if (!user.password) {
+                if (!user.providers?.includes("local")) {
+                    throw new ApiError(409, "Password sign in is not enabled for this account.");
+                }
+                throw new ApiError(401, "Invalid credentials!");
             }
 
             // if the user was found, check for the password
             const isCorrectPassword = await user.verifyPassword(password);
 
             if (isCorrectPassword) {
+                if (!user.providers?.includes("local")) {
+                    user.providers = [...(user.providers || []), "local"];
+                    await user.save();
+                }
+
                 // generate the access & refresh tokens
                 const accessToken = user.generateAccessToken();
                 const refreshToken = user.generateRefreshToken();
@@ -268,18 +284,25 @@ const forgotPassword = async (email: string) => {
             // throw error if email failes regex test
             throw new ApiError(400, "Invalid email format!");
         } else {
-            // find the user
-            let user = await User.findOne({ email: email.toLowerCase() });
+            // find the user (include password since it has select: false in schema)
+            let user = await User.findOne({ email: email.toLowerCase() }).select("+password");
 
             if (!user) {
                 // throw error if user is not found
                 throw new ApiError(404, "User not found!");
             } else {
-                if (!user.providers.includes("local")) {
+                const hasPassword = Boolean(user.password);
+                const hasLocalProvider = Boolean(user.providers?.includes("local"));
+
+                if (!hasPassword && !hasLocalProvider) {
                     throw new ApiError(
                         400,
                         "This account doesn't use a password. Please continue with Google."
                     );
+                }
+
+                if (hasPassword && !hasLocalProvider) {
+                    user.providers = [...(user.providers || []), "local"];
                 }
 
                 // generate the verification code
@@ -319,8 +342,8 @@ const forgotPasswordReset = async (email: string, code: string, password: string
             // throw error if email failes regex test
             throw new ApiError(400, "Invalid email format!");
         } else {
-            // find the user
-            let user = await User.findOne({ email: email.toLowerCase() });
+            // find the user (include verification code fields since they have select: false)
+            let user = await User.findOne({ email: email.toLowerCase() }).select("+verifyCode +verifyCodeExpiry");
 
             if (!user) {
                 // throw error if user is not found
@@ -340,6 +363,12 @@ const forgotPasswordReset = async (email: string, code: string, password: string
                     } else {
                         // return true if password matches
                         if (password === cpassword) {
+                            await passwordValidationService.validatePassword(password, {
+                                name: user.name,
+                                username: user.username,
+                                email: user.email,
+                            });
+
                             user.password = password;
                             user.verifyCode = undefined;
                             user.verifyCodeExpiry = undefined;
